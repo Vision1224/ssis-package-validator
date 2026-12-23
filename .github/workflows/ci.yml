@@ -171,7 +171,11 @@ jobs:
     name: release artifacts (clean checkout)
     runs-on: ubuntu-latest
     steps:
+      # Verify the proposed revision itself, not GitHub's synthetic merge commit,
+      # so the evidence names the exact release-candidate SHA.
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
