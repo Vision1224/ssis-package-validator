@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<DTS:Executable xmlns:DTS="www.microsoft.com/SqlServer/Dts"
+  DTS:ExecutableType="Microsoft.Pipeline"
+  DTS:DTSID="{12121212-0000-0000-0000-000000000001}"
+  DTS:PackageType="5">
+  <DTS:Property DTS:Name="ProtectionLevel">0</DTS:Property>
+  <DTS:Property DTS:Name="LoggingMode">1</DTS:Property>
+  <DTS:Property DTS:Name="Description">Structural faults used by the acceptance suite.</DTS:Property>
+  <DTS:ConnectionManagers>
+    <DTS:ConnectionManager DTS:DTSID="{12121212-0000-0000-0000-000000000010}" DTS:ObjectName="CM_NoProvider">
+      <DTS:Property DTS:Name="ObjectName">CM_NoProvider</DTS:Property>
+      <DTS:Property DTS:Name="ConnectionString">Data Source=localhost;Initial Catalog=Staging;Provider=SQLNCLI11.1;Integrated Security=SSPI;</DTS:Property>
+    </DTS:ConnectionManager>
+    <DTS:ConnectionManager DTS:CreationName="OLEDB" DTS:DTSID="{12121212-0000-0000-0000-000000000010}" DTS:ObjectName="CM_DuplicateId">
+      <DTS:Property DTS:Name="ObjectName">CM_DuplicateId</DTS:Property>
+      <DTS:Property DTS:Name="ConnectionString">Data Source=localhost;Initial Catalog=Archive;Provider=SQLNCLI11.1;Integrated Security=SSPI;</DTS:Property>
+    </DTS:ConnectionManager>
+  </DTS:ConnectionManagers>
+  <DTS:Executables>
+    <DTS:Executable DTS:ExecutableType="Vendor.SpecialTask" DTS:DTSID="{12121212-0000-0000-0000-000000000030}" DTS:ObjectName="Third Party Task">
+      <DTS:Property DTS:Name="Description">Runs a custom vendor component.</DTS:Property>
+      <DTS:Property DTS:Name="Connection">CM_NoProvider</DTS:Property>
+      <DTS:Property DTS:Name="FailPackageOnFailure">1</DTS:Property>
+    </DTS:Executable>
+    <DTS:Executable DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:ObjectName="Task Without Id">
+      <DTS:Property DTS:Name="Description">Task that is missing its DTSID.</DTS:Property>
+      <DTS:Property DTS:Name="Connection">CM_DuplicateId</DTS:Property>
+      <DTS:Property DTS:Name="SqlStatementSource">SELECT 1</DTS:Property>
+      <DTS:Property DTS:Name="FailPackageOnFailure">1</DTS:Property>
+    </DTS:Executable>
+  </DTS:Executables>
+  <DTS:PrecedenceConstraints>
+    <DTS:PrecedenceConstraint DTS:DTSID="{12121212-0000-0000-0000-000000000040}" DTS:ObjectName="Third -> NoId"
+      DTS:From="Package\Third Party Task" DTS:To="Package\Task Without Id">
+      <DTS:Property DTS:Name="Value">0</DTS:Property>
+    </DTS:PrecedenceConstraint>
+  </DTS:PrecedenceConstraints>
+  <DTS:EventHandlers>
+    <DTS:EventHandler DTS:DTSID="{12121212-0000-0000-0000-000000000050}" DTS:ObjectName="OnError">
+      <DTS:Property DTS:Name="EventName">OnError</DTS:Property>
+    </DTS:EventHandler>
+  </DTS:EventHandlers>
+</DTS:Executable>

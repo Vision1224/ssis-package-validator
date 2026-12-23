@@ -1,0 +1,90 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install ruff
+        run: python -m pip install --upgrade ruff
+      - name: Ruff
+        run: python -m ruff check src tests scripts
+
+  test:
+    name: test (python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install test dependencies
+        run: python -m pip install --upgrade pip pytest pytest-cov jsonschema
+      - name: Run tests
+        run: python -m pytest -q --cov=ssis_validator --cov-report=term
+
+  validate-samples:
+    name: validate synthetic corpus
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the package (no runtime dependencies)
+        run: python -m pip install .
+      - name: Show the catalog
+        run: ssis-validate --list-rules
+      - name: Clean package passes
+        run: ssis-validate samples/valid_package.dtsx
+      - name: Dirty corpus fails with the documented exit code
+        run: |
+          set +e
+          ssis-validate samples/ --format json --output ssis-report.json
+          code=$?
+          set -e
+          echo "ssis-validate exited with $code"
+          test "$code" -eq 1
+      - name: Summary
+        run: |
+          python - <<'PY'
+          import json
+          report = json.load(open("ssis-report.json"))
+          summary = report["summary"]
+          print(f"packages={summary['packages_scanned']} "
+                f"errors={summary['errors']} warnings={summary['warnings']} "
+                f"infos={summary['infos']}")
+          assert summary["packages_scanned"] == 14
+          assert summary["packages_failed_to_parse"] == 3
+          assert summary["findings_total"] > 0
+          PY
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ssis-report
+          path: ssis-report.json
+          if-no-files-found: warn
+      - name: Regenerate committed evidence and fail if it drifted
+        run: |
+          python -m pip install pytest pytest-cov ruff jsonschema
+          python scripts/render_rules_doc.py
+          python scripts/generate_evidence.py --skip-tests
+          git diff --exit-code -- docs/RULES.md evidence/

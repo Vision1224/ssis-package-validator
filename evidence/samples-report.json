@@ -1,0 +1,1181 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "ssis-package-validator",
+    "version": "1.0.0"
+  },
+  "generated_at": "2000-01-01T00:00:00Z",
+  "options": {
+    "fail_on": "error",
+    "min_severity": "info",
+    "select_rules": null,
+    "ignore_rules": [],
+    "recursive": true
+  },
+  "rules_applied": [
+    "SSV001",
+    "SSV002",
+    "SSV003",
+    "SSV004",
+    "SSV005",
+    "SSV006",
+    "SSV007",
+    "SSV008",
+    "SSV009",
+    "SSV101",
+    "SSV102",
+    "SSV103",
+    "SSV104",
+    "SSV105",
+    "SSV106",
+    "SSV107",
+    "SSV108",
+    "SSV201",
+    "SSV202",
+    "SSV203",
+    "SSV204",
+    "SSV205",
+    "SSV206",
+    "SSV207",
+    "SSV208",
+    "SSV301",
+    "SSV302",
+    "SSV303",
+    "SSV304",
+    "SSV305",
+    "SSV306",
+    "SSV401",
+    "SSV402",
+    "SSV403",
+    "SSV404",
+    "SSV405",
+    "SSV406",
+    "SSV407",
+    "SSV408",
+    "SSV409",
+    "SSV410",
+    "SSV501",
+    "SSV502",
+    "SSV503",
+    "SSV504",
+    "SSV505",
+    "SSV506",
+    "SSV507",
+    "SSV601",
+    "SSV602",
+    "SSV603",
+    "SSV604",
+    "SSV605"
+  ],
+  "summary": {
+    "packages_scanned": 14,
+    "packages_parsed": 11,
+    "packages_failed_to_parse": 3,
+    "packages_with_findings": 13,
+    "findings_total": 60,
+    "errors": 32,
+    "warnings": 23,
+    "infos": 5,
+    "severity_counts": {
+      "info": 5,
+      "warning": 23,
+      "error": 32
+    },
+    "exit_code": 1,
+    "status": "failed"
+  },
+  "packages": [
+    {
+      "path": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/best_practices.dtsx",
+      "package_name": "Best_Practice_Warnings",
+      "status": "parsed",
+      "stats": {
+        "executables": 4,
+        "connection_managers": 0,
+        "variables": 0,
+        "parameters": 0,
+        "precedence_constraints": 2,
+        "configurations": 0,
+        "expressions": 0
+      },
+      "findings": [
+        {
+          "rule_id": "SSV501",
+          "severity": "warning",
+          "category": "best-practices",
+          "title": "Task has no description",
+          "message": "task 'No Description' has no description",
+          "location": {
+            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/best_practices.dtsx",
+            "object_path": "Best_Practice_Warnings\\No Description",
+            "property": "Description",
+            "line": 13
+          },
+          "remediation": "Add a one-line description that states what the task does and why.",
+          "evidence": "ExecuteSQLTask"
+        },
+        {
+          "rule_id": "SSV502",
+          "severity": "warning",
+          "category": "best-practices",
+          "title": "Task is disabled",
+          "message": "task 'Disabled Step' is disabled",
+          "location": {
+            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/best_practices.dtsx",
+            "object_path": "Best_Practice_Warnings\\Disabled Step",
+            "property": "Disabled",
+            "line": 17
+          },
+          "remediation": "Re-enable the task or delete it after confirming nothing depends on it.",
+          "evidence": "Disabled=1"
+        },
+        {
+          "rule_id": "SSV503",
+          "severity": "warning",
+          "category": "best-practices",
+          "title": "Package logging is not enabled",
+          "message": "package has no logging options enabled",
+          "location": {
+            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/best_practices.dtsx",
+            "object_path": "Best_Practice_Warnings",
+            "property": "LoggingMode"
+          },
+          "remediation": "Enable SSIS logging with at least OnError and OnTaskFailed events.",
+          "evidence": "LoggingMode absent or 0"
+        },
+        {
+          "rule_id": "SSV504",
+          "severity": "warning",
+          "category": "best-practices",
+          "title": "Task has no failure path",
+          "message": "task 'Empty Flow' has no failure path and does not fail the package",
+          "location": {
+            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/best_practices.dtsx",
+            "object_path": "Best_Practice_Warnings\\Empty Flow",
+            "property": "FailPackageOnFailure",
+            "line": 23
+          },
+          "remediation": "Add an error-handling constraint or set FailPackageOnFailure=True.",
+          "evidence": "Pipeline"
+        },
+        {
+          "rule_id": "SSV505",
+          "severity": "warning",
+          "category": "best-practices",
+          "title": "Data Flow task has no components",
+          "message": "data flow task 'Empty Flow' contains no pipeline components",
+          "location": {
+            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/best_practices.dtsx",
+            "object_path": "Best_Practice_Warnings\\Empty Flow",
+            "line": 23
+          },
+          "remediation": "Add the intended source/destination components or remove the empty Data Flow.",
+          "evidence": "components=0"
+        },
+        {
+          "rule_id": "SSV507",
+          "severity": "warning",
+          "category": "best-practices",
+          "title": "Package defines no event handlers",
+          "message": "package contains tasks but no event handlers (for example OnError)",
+          "location": {
+            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/best_practices.dtsx",
+            "object_path": "Best_Practice_Warnings"
+          },
+          "remediation": "Add an OnError handler (or OnTaskFailed) that logs and notifies.",
+          "evidence": "EventHandlers absent"
+        },
+        {
+          "rule_id": "SSV506",
+          "severity": "info",
+          "category": "best-practices",
+          "title": "Package has no description",
+          "message": "package has no description",
+          "location": {
+            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/best_practices.dtsx",
+            "object_path": "Best_Practice_Warnings",
+            "property": "Description"
+          },
+          "remediation": "Add a package description describing its purpose and schedule.",
+          "evidence": "Description absent"
+        }
+      ]
+    },
+    {
+      "path": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/broken_references.dtsx",
+      "package_name": "Broken_References",
+      "status": "parsed",
+      "stats": {
+        "executables": 6,
+        "connection_managers": 1,
+        "variables": 2,
+        "parameters": 0,
+        "precedence_constraints": 6,
+        "configurations": 0,
+        "expressions": 4
+      },
+      "findings": [
+        {
+          "rule_id": "SSV201",
+          "severity": "error",
+          "category": "references",
+          "title": "Expression references an undefined variable or parameter",
+          "message": "expression references unknown system variable 'System::NotARealSystemVariable'",
+          "location": {
+            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/broken_references.dtsx",
+            "object_path": "Broken_References\\Load",
+            "property": "Description",
+            "line": 31
+          },
+          "remediation": "Create the referenced variable/parameter, correct the spelling, or delete the stale expression.",
+          "evidence": "@[System::NotARealSystemVariable]"
+        },
+        {
+          "rule_id": "SSV201",
+          "severity": "error",
+          "category": "references",
+          "title": "Expression references an undefined variable or parameter",
+          "message": "expression references variable 'User::MissingVar' which is not defined in scope",
+          "location": {
+            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/broken_references.dtsx",
+            "object_path": "Broken_References\\Load",
+            "property": "SqlStatementSource",
+            "line": 31
+          },
+          "remediation": "Create the referenced variable/parameter, correct the spelling, or delete the stale expression.",
+          "evidence": "@[User::MissingVar] + \" \" + (DT_WSTR, 20)@[User::BatchId]"
+        },
+        {
+          "rule_id": "SSV201",
+          "severity": "error",
+          "category": "references",
+          "title": "Expression references an undefined variable or parameter",
+          "message": "expression references package parameter '$$Package::MissingParam' which is not declared",
+          "location": {
+            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/broken_references.dtsx",
+            "object_path": "Broken_References\\Load",
+            "property": "Timeout",
+            "line": 31
+          },
+          "remediation": "Create the referenced variable/parameter, correct the spelling, or delete the stale expression.",
+          "evidence": "@[$Package::MissingParam]"
+        },
+        {
+          "rule_id": "SSV202",
+          "severity": "error",
+          "category": "references",
+          "title": "Precedence constraint points at a missing executable",
+          "message": "precedence constraint references unknown executable (to 'Broken_References\\Ghost Task')",
+          "location": {
+            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/broken_references.dtsx",
+            "object_path": "Broken_References",
+            "line": 71
+          },
+          "remediation": "Recreate the precedence constraint between existing tasks.",
+          "evidence": "Load -> Ghost"
+        },
+        {
+          "rule_id": "SSV203",
+          "severity": "error",
+          "category": "references",
+          "title": "Precedence constraint has no usable condition",
+          "message": "precedence constraint has neither a value nor an expression",
+          "location": {
+            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/broken_references.dtsx",
+            "object_path": "Broken_References",
+            "line": 83
+          },
+          "remediation": "Set the constraint value and/or expression in the precedence constraint editor.",
+          "evidence": "Loop A -> Cleanup"
+        },
+        {
+          "rule_id": "SSV206",
+          "severity": "error",
+          "category": "references",
+          "title": "Precedence constraint links a task to itself",
+          "message": "precedence constraint links 'Broken_References\\Load' to itself",
+          "location": {
+            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/broken_references.dtsx",
+            "object_path": "Broken_References",
+            "line": 85
+          },
+          "remediation": "Delete the self-referencing constraint and reconnect the intended tasks.",
+          "evidence": "Self"
+        },
+        {
+          "rule_id": "SSV207",
+          "severity": "error",
+          "category": "references",
+          "title": "Precedence constraints form a cycle",
+          "message": "control flow cycle: Broken_References\\Loop A -> Broken_References\\Loop B -> Broken_References\\Loop A",
+          "location": {
+            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/broken_references.dtsx",
+            "object_path": "Broken_References\\Loop A"
+          },
+          "remediation": "Break the cycle by removing the constraint that closes the loop.",
+          "evidence": "Broken_References\\Loop A -> Broken_References\\Loop B -> Broken_References\\Loop A"
+        },
+        {
+          "rule_id": "SSV204",
+          "severity": "warning",
+          "category": "references",
+          "title": "Variable is declared but never used",
+          "message": "variable 'User::Orphan' is never referenced",
+          "location": {
+            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/broken_references.dtsx",
+            "object_path": "Broken_References",
+            "property": "ObjectName",
+            "line": 25
+          },
+          "remediation": "Remove the unused variable or wire it into the task that should read it.",
+          "evidence": "User::Orphan"
+        },
+        {
+          "rule_id": "SSV205",
+          "severity": "warning",
+          "category": "references",
+          "title": "Top-level task is not connected to the control flow",
+          "message": "task 'Lonely' has no incoming or outgoing precedence constraint",
+          "location": {
+            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/broken_references.dtsx",
+            "object_path": "Broken_References\\Lonely",
+            "line": 59
+          },
+          "remediation": "Connect the task with precedence constraints or remove it.",
+          "evidence": "ExecuteSQLTask"
+        },
+        {
+          "rule_id": "SSV208",
+          "severity": "info",
+          "category": "references",
+          "title": "Project parameter reference cannot be verified from the package",
+          "message": "project parameter '$Project::ProjectParam' is declared outside the package and was not verified",
+          "location": {
+            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/broken_references.dtsx",
+            "object_path": "Broken_References\\Load",
+            "property": "DelayValidation",
+            "line": 31
+          },
+          "remediation": "Confirm the project parameter exists in the SSIS project (or its .params file) before deployment.",
+          "evidence": "$Project::ProjectParam"
+        }
+      ]
+    },
+    {
+      "path": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/configuration_errors.dtsx",
+      "package_name": "Configuration_Errors",
+      "status": "parsed",
+      "stats": {
+        "executables": 2,
+        "connection_managers": 1,
+        "variables": 1,
+        "parameters": 0,
+        "precedence_constraints": 0,
+        "configurations": 8,
+        "expressions": 0
+      },
+      "findings": [
+        {
+          "rule_id": "SSV401",
+          "severity": "error",
+          "category": "configuration",
+          "title": "Package configuration targets a missing object",
+          "message": "configuration 'MissingVariableConfig' targets missing variable 'User::MissingVar'",
+          "location": {
+            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/configuration_errors.dtsx",
+            "object_path": "Configuration_Errors",
+            "property": "PropertyPath",
+            "line": 27
+          },
+          "remediation": "Repoint the configuration at an existing object or recreate the referenced object.",
+          "evidence": "\\Package.Variables[User::MissingVar].Properties[Value]"
+        },
+        {
+          "rule_id": "SSV401",
+          "severity": "error",
+          "category": "configuration",
+          "title": "Package configuration targets a missing object",
+          "message": "configuration 'MissingConnectionConfig' targets missing connection manager 'CM_Ghost'",
+          "location": {
+            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/configuration_errors.dtsx",
+            "object_path": "Configuration_Errors",
+            "property": "PropertyPath",
+            "line": 33
+          },
+          "remediation": "Repoint the configuration at an existing object or recreate the referenced object.",
+          "evidence": "\\Package.Connections[CM_Ghost].Properties[ConnectionString]"
+        },
+        {
+          "rule_id": "SSV401",
+          "severity": "error",
+          "category": "configuration",
+          "title": "Package configuration targets a missing object",
+          "message": "configuration 'MissingExecutableConfig' targets missing executable 'Ghost Task'",
+          "location": {
+            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/configuration_errors.dtsx",
+            "object_path": "Configuration_Errors",
+            "property": "PropertyPath",
+            "line": 36
+          },
+          "remediation": "Repoint the configuration at an existing object or recreate the referenced object.",
+          "evidence": "\\Package.Executables[Ghost Task].Properties[SqlStatementSource]"
+        },
+        {
+          "rule_id": "SSV402",
+          "severity": "error",
+          "category": "configuration",
+          "title": "Package configuration targets an unknown property",
+          "message": "configuration 'BadPropertyConfig' targets unknown variable property 'Bogus'",
+          "location": {
+            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/configuration_errors.dtsx",
+            "object_path": "Configuration_Errors",
+            "property": "PropertyPath",
+            "line": 30
+          },
+          "remediation": "Correct the property name in the configuration entry.",
+          "evidence": "\\Package.Variables[User::BatchId].Properties[Bogus]"
+        },
+        {
+          "rule_id": "SSV402",
+          "severity": "error",
+          "category": "configuration",
+          "title": "Package configuration targets an unknown property",
+          "message": "configuration 'SecretConfig' targets unknown variable property 'Password'",
+          "location": {
+            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/configuration_errors.dtsx",
+            "object_path": "Configuration_Errors",
+            "property": "PropertyPath",
+            "line": 45
+          },
+          "remediation": "Correct the property name in the configuration entry.",
+          "evidence": "\\Package.Variables[User::BatchId].Properties[Password]"
+        },
+        {
+          "rule_id": "SSV404",
+          "severity": "error",
+          "category": "configuration",
+          "title": "Protection level requires a password that is not set",
+          "message": "protection level 'EncryptSensitiveWithPassword' requires a package password, but PackagePassword is not set",
+          "location": {
+            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/configuration_errors.dtsx",
+            "object_path": "Configuration_Errors",
+            "property": "ProtectionLevel"
+          },
+          "remediation": "Set the package password, or switch to a protection level that matches the deployment process.",
+          "evidence": "ProtectionLevel=2"
+        },
+        {
+          "rule_id": "SSV604",
+          "severity": "error",
+          "category": "configuration",
+          "title": "Configuration writes a secret into a plaintext source",
+          "message": "configuration 'SecretConfig' writes secret property 'Password' into a plaintext source",
+          "location": {
+            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/configuration_errors.dtsx",
+            "object_path": "Configuration_Errors",
+            "line": 45
+          },
+          "remediation": "Store credentials in a secret manager or an encrypted SQL configuration table.",
+          "evidence": "\\Package.Variables[User::BatchId].Properties[Password]"
+        },
+        {
+          "rule_id": "SSV403",
+          "severity": "warning",
+          "category": "configuration",
+          "title": "Package configuration entry is empty",
+          "message": "configuration 'TableConfig' is incomplete: configuration source is empty",
+          "location": {
+            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/configuration_errors.dtsx",
+            "object_path": "Configuration_Errors",
+            "line": 39
+          },
+          "remediation": "Fill in the property path and the configuration source, or remove the entry.",
+          "evidence": "TableConfig"
+        },
+        {
+          "rule_id": "SSV407",
+          "severity": "warning",
+          "category": "configuration",
+          "title": "Configuration filter is required but missing",
+          "message": "package uses parent-package/table configurations but declares no ConfigurationFilter",
+          "location": {
+            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/configuration_errors.dtsx",
+            "object_path": "Configuration_Errors",
+            "property": "ConfigurationFilter"
+          },
+          "remediation": "Set the package ConfigurationFilter to a unique value.",
+          "evidence": "1 configuration(s) require a filter"
+        },
+        {
+          "rule_id": "SSV409",
+          "severity": "warning",
+          "category": "configuration",
+          "title": "Unknown package configuration type",
+          "message": "configuration 'UnknownTypeConfig' uses unknown ConfigurationType '9'",
+          "location": {
+            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/configuration_errors.dtsx",
+            "object_path": "Configuration_Errors",
+            "line": 42
+          },
+          "remediation": "Set ConfigurationType to a supported value (XML file, environment variable, registry, parent package variable, or SQL Server table).",
+          "evidence": "9"
+        },
+        {
+          "rule_id": "SSV410",
+          "severity": "info",
+          "category": "configuration",
+          "title": "Package configuration property path format is not supported",
+          "message": "configuration 'WeirdPathConfig' uses an unrecognised property path",
+          "location": {
+            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/configuration_errors.dtsx",
+            "object_path": "Configuration_Errors",
+            "line": 48
+          },
+          "remediation": "Use the standard \\Package.<Object>[<name>].Properties[<property>] form.",
+          "evidence": "\\Package\\Sequence\\Properties[Disabled]"
+        }
+      ]
+    },
+    {
+      "path": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/duplicate_identifiers.dtsx",
+      "package_name": "Duplicate_Identifiers",
+      "status": "parsed",
+      "stats": {
+        "executables": 6,
+        "connection_managers": 1,
+        "variables": 2,
+        "parameters": 0,
+        "precedence_constraints": 2,
+        "configurations": 0,
+        "expressions": 1
+      },
+      "findings": [
+        {
+          "rule_id": "SSV301",
+          "severity": "error",
+          "category": "duplicates",
+          "title": "Duplicate executable identifier",
+          "message": "executable DTSID {bbbbbbbb-0000-0000-0000-000000000030} is shared by 'Duplicate_Identifiers\\Step A' and 'Duplicate_Identifiers\\Step A'",
+          "location": {
+            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/duplicate_identifiers.dtsx",
+            "object_path": "Duplicate_Identifiers\\Step A",
+            "property": "DTSID",
+            "line": 38
+          },
+          "remediation": "Regenerate the DTSID for the duplicated executable in the designer.",
+          "evidence": "{bbbbbbbb-0000-0000-0000-000000000030}"
+        },
+        {
+          "rule_id": "SSV302",
+          "severity": "error",
+          "category": "duplicates",
+          "title": "Duplicate task name in the same container",
+          "message": "task name 'Step A' is used twice under 'Duplicate_Identifiers'",
+          "location": {
+            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/duplicate_identifiers.dtsx",
+            "object_path": "Duplicate_Identifiers\\Step A",
+            "property": "ObjectName",
+            "line": 38
+          },
+          "remediation": "Rename one of the tasks so every sibling name is unique.",
+          "evidence": "first declared at line 31"
+        },
+        {
+          "rule_id": "SSV303",
+          "severity": "error",
+          "category": "duplicates",
+          "title": "Duplicate variable in the same scope",
+          "message": "variable 'User::BatchId' is declared more than once in scope 'Duplicate_Identifiers'",
+          "location": {
+            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/duplicate_identifiers.dtsx",
+            "object_path": "Duplicate_Identifiers",
+            "property": "ObjectName",
+            "line": 25
+          },
+          "remediation": "Delete or rename the duplicate variable.",
+          "evidence": "first declared at line 21"
+        },
+        {
+          "rule_id": "SSV304",
+          "severity": "error",
+          "category": "duplicates",
+          "title": "Duplicate precedence constraint identifier",
+          "message": "precedence constraint DTSID {bbbbbbbb-0000-0000-0000-000000000040} is duplicated in 'Duplicate_Identifiers'",
+          "location": {
+            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/duplicate_identifiers.dtsx",
+            "object_path": "Duplicate_Identifiers",
+            "property": "DTSID",
+            "line": 68
+          },
+          "remediation": "Delete and recreate the duplicated precedence constraint.",
+          "evidence": "{bbbbbbbb-0000-0000-0000-000000000040}"
+        },
+        {
+          "rule_id": "SSV306",
+          "severity": "warning",
+          "category": "duplicates",
+          "title": "Sibling task names differ only by letter case",
+          "message": "sibling task names differ only by case: STEP B, Step B",
+          "location": {
+            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/duplicate_identifiers.dtsx",
+            "object_path": "Duplicate_Identifiers\\Step B"
+          },
+          "remediation": "Rename one task so the names differ by more than letter case.",
+          "evidence": "STEP B, Step B"
+        }
+      ]
+    },
+    {
+      "path": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/empty_package.dtsx",
+      "package_name": "Empty_Package",
+      "status": "parsed",
+      "stats": {
+        "executables": 1,
+        "connection_managers": 0,
+        "variables": 0,
+        "parameters": 0,
+        "precedence_constraints": 0,
+        "configurations": 0,
+        "expressions": 0
+      },
+      "findings": [
+        {
+          "rule_id": "SSV007",
+          "severity": "warning",
+          "category": "structure",
+          "title": "Package contains no tasks",
+          "message": "package contains no task executables",
+          "location": {
+            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/empty_package.dtsx",
+            "object_path": "Empty_Package"
+          },
+          "remediation": "Add the intended control flow tasks or remove the unused package.",
+          "evidence": "0 task executables"
+        }
+      ]
+    },
+    {
+      "path": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/invalid_protection.dtsx",
+      "package_name": "Invalid_Protection",
+      "status": "parsed",
+      "stats": {
+        "executables": 2,
+        "connection_managers": 0,
+        "variables": 0,
+        "parameters": 0,
+        "precedence_constraints": 0,
+        "configurations": 0,
+        "expressions": 0
+      },
+      "findings": [
+        {
+          "rule_id": "SSV406",
+          "severity": "error",
+          "category": "configuration",
+          "title": "Package protection level is invalid",
+          "message": "ProtectionLevel '9' is not a documented value",
+          "location": {
+            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/invalid_protection.dtsx",
+            "object_path": "Invalid_Protection",
+            "property": "ProtectionLevel"
+          },
+          "remediation": "Set ProtectionLevel to a documented value (0-5).",
+          "evidence": "9"
+        }
+      ]
+    },
+    {
+      "path": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/malformed.dtsx",
+      "package_name": null,
+      "status": "parse_error",
+      "stats": {
+        "executables": 0,
+        "connection_managers": 0,
+        "variables": 0,
+        "parameters": 0,
+        "precedence_constraints": 0,
+        "configurations": 0,
+        "expressions": 0
+      },
+      "findings": [
+        {
+          "rule_id": "SSV001",
+          "severity": "error",
+          "category": "structure",
+          "title": "Package file is not well-formed XML",
+          "message": "XML is not well-formed: mismatched tag",
+          "location": {
+            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/malformed.dtsx",
+            "object_path": "",
+            "line": 4
+          },
+          "remediation": "Re-save the package from the designer or restore it from source control.",
+          "evidence": "reason=malformed_xml; line=4"
+        }
+      ],
+      "parse_error": "XML is not well-formed: mismatched tag"
+    },
+    {
+      "path": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/missing_connection_reference.dtsx",
+      "package_name": "Missing_Connection_Reference",
+      "status": "parsed",
+      "stats": {
+        "executables": 3,
+        "connection_managers": 5,
+        "variables": 0,
+        "parameters": 0,
+        "precedence_constraints": 1,
+        "configurations": 0,
+        "expressions": 0
+      },
+      "findings": [
+        {
+          "rule_id": "SSV101",
+          "severity": "error",
+          "category": "connections",
+          "title": "Duplicate connection manager name",
+          "message": "connection manager 'CM_Source' is defined more than once in the same scope",
+          "location": {
+            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/missing_connection_reference.dtsx",
+            "object_path": "Missing_Connection_Reference",
+            "property": "ObjectName",
+            "line": 19
+          },
+          "remediation": "Rename one connection manager or remove the redundant definition.",
+          "evidence": "first declared at line 15"
+        },
+        {
+          "rule_id": "SSV104",
+          "severity": "error",
+          "category": "connections",
+          "title": "Connection manager has no connection string",
+          "message": "connection manager 'CM_Broken' has no connection string",
+          "location": {
+            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/missing_connection_reference.dtsx",
+            "object_path": "Missing_Connection_Reference",
+            "property": "ConnectionString",
+            "line": 27
+          },
+          "remediation": "Provide the connection string, or add a ConnectionString property expression that resolves it at runtime.",
+          "evidence": "provider=OLEDB"
+        },
+        {
+          "rule_id": "SSV106",
+          "severity": "error",
+          "category": "connections",
+          "title": "Reference to a missing connection manager",
+          "message": "task references connection manager 'CM_Missing' which is not defined",
+          "location": {
+            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/missing_connection_reference.dtsx",
+            "object_path": "Missing_Connection_Reference\\Archive",
+            "property": "Connection",
+            "line": 43
+          },
+          "remediation": "Create the missing connection manager, or repoint the task at an existing one.",
+          "evidence": "Connection -> CM_Missing"
+        },
+        {
+          "rule_id": "SSV105",
+          "severity": "warning",
+          "category": "connections",
+          "title": "Connection manager is never used",
+          "message": "connection manager 'CM_Source' is not referenced by any task or configuration",
+          "location": {
+            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/missing_connection_reference.dtsx",
+            "object_path": "Missing_Connection_Reference",
+            "property": "ObjectName",
+            "line": 19
+          },
+          "remediation": "Remove the unused connection manager or wire it into the task that needs it.",
+          "evidence": "CM_Source"
+        },
+        {
+          "rule_id": "SSV105",
+          "severity": "warning",
+          "category": "connections",
+          "title": "Connection manager is never used",
+          "message": "connection manager 'CM_Unused' is not referenced by any task or configuration",
+          "location": {
+            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/missing_connection_reference.dtsx",
+            "object_path": "Missing_Connection_Reference",
+            "property": "ObjectName",
+            "line": 23
+          },
+          "remediation": "Remove the unused connection manager or wire it into the task that needs it.",
+          "evidence": "CM_Unused"
+        },
+        {
+          "rule_id": "SSV105",
+          "severity": "warning",
+          "category": "connections",
+          "title": "Connection manager is never used",
+          "message": "connection manager 'CM_Broken' is not referenced by any task or configuration",
+          "location": {
+            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/missing_connection_reference.dtsx",
+            "object_path": "Missing_Connection_Reference",
+            "property": "ObjectName",
+            "line": 27
+          },
+          "remediation": "Remove the unused connection manager or wire it into the task that needs it.",
+          "evidence": "CM_Broken"
+        },
+        {
+          "rule_id": "SSV105",
+          "severity": "warning",
+          "category": "connections",
+          "title": "Connection manager is never used",
+          "message": "connection manager 'CM_BadId' is not referenced by any task or configuration",
+          "location": {
+            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/missing_connection_reference.dtsx",
+            "object_path": "Missing_Connection_Reference",
+            "property": "ObjectName",
+            "line": 31
+          },
+          "remediation": "Remove the unused connection manager or wire it into the task that needs it.",
+          "evidence": "CM_BadId"
+        },
+        {
+          "rule_id": "SSV107",
+          "severity": "warning",
+          "category": "connections",
+          "title": "Connection managers share an identical connection string",
+          "message": "2 connection managers share the same connection string: CM_BadId, CM_Unused",
+          "location": {
+            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/missing_connection_reference.dtsx",
+            "object_path": "Missing_Connection_Reference",
+            "property": "ConnectionString",
+            "line": 23
+          },
+          "remediation": "Keep a single connection manager and reference it from every task.",
+          "evidence": "managers: CM_BadId, CM_Unused"
+        },
+        {
+          "rule_id": "SSV108",
+          "severity": "warning",
+          "category": "connections",
+          "title": "Connection manager identifier is missing or malformed",
+          "message": "connection manager 'CM_BadId' has no valid GUID DTSID",
+          "location": {
+            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/missing_connection_reference.dtsx",
+            "object_path": "Missing_Connection_Reference",
+            "property": "DTSID",
+            "line": 31
+          },
+          "remediation": "Recreate the connection manager in the designer so it receives a new DTSID.",
+          "evidence": "not-a-guid"
+        }
+      ]
+    },
+    {
+      "path": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/not_a_package.dtsx",
+      "package_name": null,
+      "status": "parse_error",
+      "stats": {
+        "executables": 0,
+        "connection_managers": 0,
+        "variables": 0,
+        "parameters": 0,
+        "precedence_constraints": 0,
+        "configurations": 0,
+        "expressions": 0
+      },
+      "findings": [
+        {
+          "rule_id": "SSV004",
+          "severity": "error",
+          "category": "structure",
+          "title": "File is not an SSIS package",
+          "message": "root element <Project> is not a DTS:Executable package",
+          "location": {
+            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/not_a_package.dtsx",
+            "object_path": "",
+            "line": 2
+          },
+          "remediation": "Point the validator at the .dtsx packages inside the SSIS project.",
+          "evidence": "reason=not_a_package; line=2"
+        }
+      ],
+      "parse_error": "root element <Project> is not a DTS:Executable package"
+    },
+    {
+      "path": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/security_issues.dtsx",
+      "package_name": "Security_Issues",
+      "status": "parsed",
+      "stats": {
+        "executables": 3,
+        "connection_managers": 2,
+        "variables": 0,
+        "parameters": 0,
+        "precedence_constraints": 1,
+        "configurations": 0,
+        "expressions": 0
+      },
+      "findings": [
+        {
+          "rule_id": "SSV601",
+          "severity": "error",
+          "category": "security",
+          "title": "Connection string contains a plaintext secret",
+          "message": "connection manager 'CM_LegacySql' stores 1 secret value(s) in plaintext",
+          "location": {
+            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/security_issues.dtsx",
+            "object_path": "Security_Issues",
+            "property": "ConnectionString",
+            "line": 15
+          },
+          "remediation": "Remove the credential from the connection string and supply it through a secure configuration (SQL configuration table with encryption, or a secret store) at runtime.",
+          "evidence": "secret keys: Password; value=***"
+        },
+        {
+          "rule_id": "SSV602",
+          "severity": "error",
+          "category": "security",
+          "title": "Secret-valued property is not marked sensitive",
+          "message": "property 'Password' on connection manager 'CM_LegacySql' holds a secret but is not marked Sensitive",
+          "location": {
+            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/security_issues.dtsx",
+            "object_path": "Security_Issues",
+            "property": "Password",
+            "line": 15
+          },
+          "remediation": "Mark the property sensitive in the designer, or move the value to a secure configuration.",
+          "evidence": "key=Password; value=***"
+        },
+        {
+          "rule_id": "SSV408",
+          "severity": "warning",
+          "category": "configuration",
+          "title": "Connection strings contain secrets that will not be saved",
+          "message": "connection manager 'CM_LegacySql' has secret values that DontSaveSensitive will strip",
+          "location": {
+            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/security_issues.dtsx",
+            "object_path": "Security_Issues",
+            "property": "ConnectionString",
+            "line": 15
+          },
+          "remediation": "Supply credentials from a configuration, or use a protection level that persists them securely.",
+          "evidence": "secret keys: Password"
+        },
+        {
+          "rule_id": "SSV603",
+          "severity": "warning",
+          "category": "security",
+          "title": "SQL command embeds a credential literal",
+          "message": "command property 'SqlStatementSource' embeds a credential literal",
+          "location": {
+            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/security_issues.dtsx",
+            "object_path": "Security_Issues\\Load Sales",
+            "property": "SqlStatementSource",
+            "line": 27
+          },
+          "remediation": "Use integrated authentication, a parameterized command, or a secret store lookup.",
+          "evidence": "CREATE LOGIN etl_runner WITH PASSWORD=***;"
+        },
+        {
+          "rule_id": "SSV605",
+          "severity": "info",
+          "category": "security",
+          "title": "Connection string uses SQL authentication",
+          "message": "connection manager 'CM_LegacySql' authenticates with a SQL user id",
+          "location": {
+            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/security_issues.dtsx",
+            "object_path": "Security_Issues",
+            "property": "ConnectionString",
+            "line": 15
+          },
+          "remediation": "Prefer Integrated Security=SSPI where possible; otherwise supply the credential from a secure configuration.",
+          "evidence": "Data Source=sql01;Initial Catalog=Sales;Provider=SQLNCLI11.1;User ID=etl_runner;Password=***"
+        }
+      ]
+    },
+    {
+      "path": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/structural_issues.dtsx",
+      "package_name": "Package",
+      "status": "parsed",
+      "stats": {
+        "executables": 3,
+        "connection_managers": 2,
+        "variables": 0,
+        "parameters": 0,
+        "precedence_constraints": 1,
+        "configurations": 0,
+        "expressions": 0
+      },
+      "findings": [
+        {
+          "rule_id": "SSV005",
+          "severity": "error",
+          "category": "structure",
+          "title": "Package executable type is missing or not Microsoft.Package",
+          "message": "package root declares ExecutableType 'Microsoft.Pipeline' instead of 'Microsoft.Package'",
+          "location": {
+            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/structural_issues.dtsx",
+            "object_path": "Package"
+          },
+          "remediation": "Open the file in Visual Studio/BIDS and save it as an SSIS package, or validate the correct file from the SSIS project.",
+          "evidence": "ExecutableType=Microsoft.Pipeline"
+        },
+        {
+          "rule_id": "SSV006",
+          "severity": "error",
+          "category": "structure",
+          "title": "Package has no ObjectName",
+          "message": "package has no ObjectName attribute or ObjectName property",
+          "location": {
+            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/structural_issues.dtsx",
+            "object_path": "Package"
+          },
+          "remediation": "Set the package Name property before deployment.",
+          "evidence": "ObjectName missing"
+        },
+        {
+          "rule_id": "SSV102",
+          "severity": "error",
+          "category": "connections",
+          "title": "Duplicate connection manager identifier",
+          "message": "connection manager DTSID {12121212-0000-0000-0000-000000000010} is used by 'CM_NoProvider' and 'CM_DuplicateId'",
+          "location": {
+            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/structural_issues.dtsx",
+            "object_path": "Package",
+            "property": "DTSID",
+            "line": 14
+          },
+          "remediation": "Regenerate the DTSID of the duplicate (designer: delete and recreate the manager).",
+          "evidence": "{12121212-0000-0000-0000-000000000010}"
+        },
+        {
+          "rule_id": "SSV103",
+          "severity": "error",
+          "category": "connections",
+          "title": "Connection manager definition is incomplete",
+          "message": "connection manager is missing CreationName",
+          "location": {
+            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/structural_issues.dtsx",
+            "object_path": "Package",
+            "line": 10
+          },
+          "remediation": "Complete the name and provider properties in the connection manager editor.",
+          "evidence": "CM_NoProvider"
+        },
+        {
+          "rule_id": "SSV305",
+          "severity": "error",
+          "category": "duplicates",
+          "title": "Task has no executable identifier",
+          "message": "task 'Package\\Task Without Id' has no DTSID",
+          "location": {
+            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/structural_issues.dtsx",
+            "object_path": "Package\\Task Without Id",
+            "property": "DTSID",
+            "line": 25
+          },
+          "remediation": "Recreate the task in the designer so it receives a DTSID.",
+          "evidence": "DTSID absent"
+        },
+        {
+          "rule_id": "SSV009",
+          "severity": "warning",
+          "category": "structure",
+          "title": "Package version metadata is missing or malformed",
+          "message": "package declares no version metadata",
+          "location": {
+            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/structural_issues.dtsx",
+            "object_path": "Package"
+          },
+          "remediation": "Let the designer populate the version properties and increment VersionBuild on release.",
+          "evidence": "PackageFormatVersion, VersionMajor, VersionMinor, VersionBuild all absent"
+        },
+        {
+          "rule_id": "SSV008",
+          "severity": "info",
+          "category": "structure",
+          "title": "Unrecognised task type",
+          "message": "task 'Third Party Task' uses unrecognised type 'Vendor.SpecialTask'",
+          "location": {
+            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/structural_issues.dtsx",
+            "object_path": "Package\\Third Party Task",
+            "line": 20
+          },
+          "remediation": "Confirm the referenced custom task or third-party component is installed on every server that will run the package.",
+          "evidence": "Vendor.SpecialTask"
+        }
+      ]
+    },
+    {
+      "path": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/unsafe_doctype.dtsx",
+      "package_name": null,
+      "status": "parse_error",
+      "stats": {
+        "executables": 0,
+        "connection_managers": 0,
+        "variables": 0,
+        "parameters": 0,
+        "precedence_constraints": 0,
+        "configurations": 0,
+        "expressions": 0
+      },
+      "findings": [
+        {
+          "rule_id": "SSV002",
+          "severity": "error",
+          "category": "security",
+          "title": "Unsafe XML construct rejected",
+          "message": "DOCTYPE declarations are not allowed in SSIS packages (they enable external entity and entity-expansion attacks)",
+          "location": {
+            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/unsafe_doctype.dtsx",
+            "object_path": "",
+            "line": 2
+          },
+          "remediation": "Do not open the file in any tool until its provenance is confirmed; regenerate the package from a trusted source.",
+          "evidence": "reason=doctype_forbidden; line=2"
+        }
+      ],
+      "parse_error": "DOCTYPE declarations are not allowed in SSIS packages (they enable external entity and entity-expansion attacks)"
+    },
+    {
+      "path": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/userkey_protection.dtsx",
+      "package_name": "UserKey_Protection",
+      "status": "parsed",
+      "stats": {
+        "executables": 2,
+        "connection_managers": 0,
+        "variables": 0,
+        "parameters": 0,
+        "precedence_constraints": 0,
+        "configurations": 0,
+        "expressions": 0
+      },
+      "findings": [
+        {
+          "rule_id": "SSV405",
+          "severity": "warning",
+          "category": "configuration",
+          "title": "Protection level is tied to the current user profile",
+          "message": "protection level 'EncryptAllWithUserKey' encrypts with the current user key and will not open under another account",
+          "location": {
+            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/userkey_protection.dtsx",
+            "object_path": "UserKey_Protection",
+            "property": "ProtectionLevel"
+          },
+          "remediation": "Use EncryptSensitiveWithPassword or a project-level protection level that fits automated deployment.",
+          "evidence": "ProtectionLevel=4"
+        }
+      ]
+    },
+    {
+      "path": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/valid_package.dtsx",
+      "package_name": "Reference_Valid_Package",
+      "status": "parsed",
+      "stats": {
+        "executables": 3,
+        "connection_managers": 1,
+        "variables": 1,
+        "parameters": 0,
+        "precedence_constraints": 1,
+        "configurations": 0,
+        "expressions": 1
+      },
+      "findings": []
+    }
+  ]
+}

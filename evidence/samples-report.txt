@@ -1,0 +1,332 @@
+ssis-package-validator 1.0.0
+scanned 14 package(s) (11 parsed, 3 failed)
+
+FAIL /workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/best_practices.dtsx  (Best_Practice_Warnings)  [1 info, 6 warning]
+  WARNING SSV501  Task has no description
+          task 'No Description' has no description
+          at Best_Practice_Warnings\No Description line 13
+          evidence: ExecuteSQLTask
+          fix: Add a one-line description that states what the task does and why.
+  WARNING SSV502  Task is disabled
+          task 'Disabled Step' is disabled
+          at Best_Practice_Warnings\Disabled Step line 17
+          evidence: Disabled=1
+          fix: Re-enable the task or delete it after confirming nothing depends on it.
+  WARNING SSV503  Package logging is not enabled
+          package has no logging options enabled
+          at Best_Practice_Warnings
+          evidence: LoggingMode absent or 0
+          fix: Enable SSIS logging with at least OnError and OnTaskFailed events.
+  WARNING SSV504  Task has no failure path
+          task 'Empty Flow' has no failure path and does not fail the package
+          at Best_Practice_Warnings\Empty Flow line 23
+          evidence: Pipeline
+          fix: Add an error-handling constraint or set FailPackageOnFailure=True.
+  WARNING SSV505  Data Flow task has no components
+          data flow task 'Empty Flow' contains no pipeline components
+          at Best_Practice_Warnings\Empty Flow line 23
+          evidence: components=0
+          fix: Add the intended source/destination components or remove the empty Data Flow.
+  WARNING SSV507  Package defines no event handlers
+          package contains tasks but no event handlers (for example OnError)
+          at Best_Practice_Warnings
+          evidence: EventHandlers absent
+          fix: Add an OnError handler (or OnTaskFailed) that logs and notifies.
+  INFO    SSV506  Package has no description
+          package has no description
+          at Best_Practice_Warnings
+          evidence: Description absent
+          fix: Add a package description describing its purpose and schedule.
+
+FAIL /workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/broken_references.dtsx  (Broken_References)  [1 info, 2 warning, 7 error]
+  ERROR   SSV201  Expression references an undefined variable or parameter
+          expression references unknown system variable 'System::NotARealSystemVariable'
+          at Broken_References\Load line 31
+          evidence: @[System::NotARealSystemVariable]
+          fix: Create the referenced variable/parameter, correct the spelling, or delete the stale expression.
+  ERROR   SSV201  Expression references an undefined variable or parameter
+          expression references variable 'User::MissingVar' which is not defined in scope
+          at Broken_References\Load line 31
+          evidence: @[User::MissingVar] + " " + (DT_WSTR, 20)@[User::BatchId]
+          fix: Create the referenced variable/parameter, correct the spelling, or delete the stale expression.
+  ERROR   SSV201  Expression references an undefined variable or parameter
+          expression references package parameter '$$Package::MissingParam' which is not declared
+          at Broken_References\Load line 31
+          evidence: @[$Package::MissingParam]
+          fix: Create the referenced variable/parameter, correct the spelling, or delete the stale expression.
+  ERROR   SSV202  Precedence constraint points at a missing executable
+          precedence constraint references unknown executable (to 'Broken_References\Ghost Task')
+          at Broken_References line 71
+          evidence: Load -> Ghost
+          fix: Recreate the precedence constraint between existing tasks.
+  ERROR   SSV203  Precedence constraint has no usable condition
+          precedence constraint has neither a value nor an expression
+          at Broken_References line 83
+          evidence: Loop A -> Cleanup
+          fix: Set the constraint value and/or expression in the precedence constraint editor.
+  ERROR   SSV206  Precedence constraint links a task to itself
+          precedence constraint links 'Broken_References\Load' to itself
+          at Broken_References line 85
+          evidence: Self
+          fix: Delete the self-referencing constraint and reconnect the intended tasks.
+  ERROR   SSV207  Precedence constraints form a cycle
+          control flow cycle: Broken_References\Loop A -> Broken_References\Loop B -> Broken_References\Loop A
+          at Broken_References\Loop A
+          evidence: Broken_References\Loop A -> Broken_References\Loop B -> Broken_References\Loop A
+          fix: Break the cycle by removing the constraint that closes the loop.
+  WARNING SSV204  Variable is declared but never used
+          variable 'User::Orphan' is never referenced
+          at Broken_References line 25
+          evidence: User::Orphan
+          fix: Remove the unused variable or wire it into the task that should read it.
+  WARNING SSV205  Top-level task is not connected to the control flow
+          task 'Lonely' has no incoming or outgoing precedence constraint
+          at Broken_References\Lonely line 59
+          evidence: ExecuteSQLTask
+          fix: Connect the task with precedence constraints or remove it.
+  INFO    SSV208  Project parameter reference cannot be verified from the package
+          project parameter '$Project::ProjectParam' is declared outside the package and was not verified
+          at Broken_References\Load line 31
+          evidence: $Project::ProjectParam
+          fix: Confirm the project parameter exists in the SSIS project (or its .params file) before deployment.
+
+FAIL /workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/configuration_errors.dtsx  (Configuration_Errors)  [1 info, 3 warning, 7 error]
+  ERROR   SSV401  Package configuration targets a missing object
+          configuration 'MissingVariableConfig' targets missing variable 'User::MissingVar'
+          at Configuration_Errors line 27
+          evidence: \Package.Variables[User::MissingVar].Properties[Value]
+          fix: Repoint the configuration at an existing object or recreate the referenced object.
+  ERROR   SSV401  Package configuration targets a missing object
+          configuration 'MissingConnectionConfig' targets missing connection manager 'CM_Ghost'
+          at Configuration_Errors line 33
+          evidence: \Package.Connections[CM_Ghost].Properties[ConnectionString]
+          fix: Repoint the configuration at an existing object or recreate the referenced object.
+  ERROR   SSV401  Package configuration targets a missing object
+          configuration 'MissingExecutableConfig' targets missing executable 'Ghost Task'
+          at Configuration_Errors line 36
+          evidence: \Package.Executables[Ghost Task].Properties[SqlStatementSource]
+          fix: Repoint the configuration at an existing object or recreate the referenced object.
+  ERROR   SSV402  Package configuration targets an unknown property
+          configuration 'BadPropertyConfig' targets unknown variable property 'Bogus'
+          at Configuration_Errors line 30
+          evidence: \Package.Variables[User::BatchId].Properties[Bogus]
+          fix: Correct the property name in the configuration entry.
+  ERROR   SSV402  Package configuration targets an unknown property
+          configuration 'SecretConfig' targets unknown variable property 'Password'
+          at Configuration_Errors line 45
+          evidence: \Package.Variables[User::BatchId].Properties[Password]
+          fix: Correct the property name in the configuration entry.
+  ERROR   SSV404  Protection level requires a password that is not set
+          protection level 'EncryptSensitiveWithPassword' requires a package password, but PackagePassword is not set
+          at Configuration_Errors
+          evidence: ProtectionLevel=2
+          fix: Set the package password, or switch to a protection level that matches the deployment process.
+  ERROR   SSV604  Configuration writes a secret into a plaintext source
+          configuration 'SecretConfig' writes secret property 'Password' into a plaintext source
+          at Configuration_Errors line 45
+          evidence: \Package.Variables[User::BatchId].Properties[Password]
+          fix: Store credentials in a secret manager or an encrypted SQL configuration table.
+  WARNING SSV403  Package configuration entry is empty
+          configuration 'TableConfig' is incomplete: configuration source is empty
+          at Configuration_Errors line 39
+          evidence: TableConfig
+          fix: Fill in the property path and the configuration source, or remove the entry.
+  WARNING SSV407  Configuration filter is required but missing
+          package uses parent-package/table configurations but declares no ConfigurationFilter
+          at Configuration_Errors
+          evidence: 1 configuration(s) require a filter
+          fix: Set the package ConfigurationFilter to a unique value.
+  WARNING SSV409  Unknown package configuration type
+          configuration 'UnknownTypeConfig' uses unknown ConfigurationType '9'
+          at Configuration_Errors line 42
+          evidence: 9
+          fix: Set ConfigurationType to a supported value (XML file, environment variable, registry, parent package variable, or SQL Server table).
+  INFO    SSV410  Package configuration property path format is not supported
+          configuration 'WeirdPathConfig' uses an unrecognised property path
+          at Configuration_Errors line 48
+          evidence: \Package\Sequence\Properties[Disabled]
+          fix: Use the standard \Package.<Object>[<name>].Properties[<property>] form.
+
+FAIL /workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/duplicate_identifiers.dtsx  (Duplicate_Identifiers)  [1 warning, 4 error]
+  ERROR   SSV301  Duplicate executable identifier
+          executable DTSID {bbbbbbbb-0000-0000-0000-000000000030} is shared by 'Duplicate_Identifiers\Step A' and 'Duplicate_Identifiers\Step A'
+          at Duplicate_Identifiers\Step A line 38
+          evidence: {bbbbbbbb-0000-0000-0000-000000000030}
+          fix: Regenerate the DTSID for the duplicated executable in the designer.
+  ERROR   SSV302  Duplicate task name in the same container
+          task name 'Step A' is used twice under 'Duplicate_Identifiers'
+          at Duplicate_Identifiers\Step A line 38
+          evidence: first declared at line 31
+          fix: Rename one of the tasks so every sibling name is unique.
+  ERROR   SSV303  Duplicate variable in the same scope
+          variable 'User::BatchId' is declared more than once in scope 'Duplicate_Identifiers'
+          at Duplicate_Identifiers line 25
+          evidence: first declared at line 21
+          fix: Delete or rename the duplicate variable.
+  ERROR   SSV304  Duplicate precedence constraint identifier
+          precedence constraint DTSID {bbbbbbbb-0000-0000-0000-000000000040} is duplicated in 'Duplicate_Identifiers'
+          at Duplicate_Identifiers line 68
+          evidence: {bbbbbbbb-0000-0000-0000-000000000040}
+          fix: Delete and recreate the duplicated precedence constraint.
+  WARNING SSV306  Sibling task names differ only by letter case
+          sibling task names differ only by case: STEP B, Step B
+          at Duplicate_Identifiers\Step B
+          evidence: STEP B, Step B
+          fix: Rename one task so the names differ by more than letter case.
+
+FAIL /workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/empty_package.dtsx  (Empty_Package)  [1 warning]
+  WARNING SSV007  Package contains no tasks
+          package contains no task executables
+          at Empty_Package
+          evidence: 0 task executables
+          fix: Add the intended control flow tasks or remove the unused package.
+
+FAIL /workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/invalid_protection.dtsx  (Invalid_Protection)  [1 error]
+  ERROR   SSV406  Package protection level is invalid
+          ProtectionLevel '9' is not a documented value
+          at Invalid_Protection
+          evidence: 9
+          fix: Set ProtectionLevel to a documented value (0-5).
+
+FAIL /workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/malformed.dtsx  [1 error]
+  ERROR   SSV001  Package file is not well-formed XML
+          XML is not well-formed: mismatched tag
+          at (package root) line 4
+          evidence: reason=malformed_xml; line=4
+          fix: Re-save the package from the designer or restore it from source control.
+
+FAIL /workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/missing_connection_reference.dtsx  (Missing_Connection_Reference)  [6 warning, 3 error]
+  ERROR   SSV101  Duplicate connection manager name
+          connection manager 'CM_Source' is defined more than once in the same scope
+          at Missing_Connection_Reference line 19
+          evidence: first declared at line 15
+          fix: Rename one connection manager or remove the redundant definition.
+  ERROR   SSV104  Connection manager has no connection string
+          connection manager 'CM_Broken' has no connection string
+          at Missing_Connection_Reference line 27
+          evidence: provider=OLEDB
+          fix: Provide the connection string, or add a ConnectionString property expression that resolves it at runtime.
+  ERROR   SSV106  Reference to a missing connection manager
+          task references connection manager 'CM_Missing' which is not defined
+          at Missing_Connection_Reference\Archive line 43
+          evidence: Connection -> CM_Missing
+          fix: Create the missing connection manager, or repoint the task at an existing one.
+  WARNING SSV105  Connection manager is never used
+          connection manager 'CM_Source' is not referenced by any task or configuration
+          at Missing_Connection_Reference line 19
+          evidence: CM_Source
+          fix: Remove the unused connection manager or wire it into the task that needs it.
+  WARNING SSV105  Connection manager is never used
+          connection manager 'CM_Unused' is not referenced by any task or configuration
+          at Missing_Connection_Reference line 23
+          evidence: CM_Unused
+          fix: Remove the unused connection manager or wire it into the task that needs it.
+  WARNING SSV105  Connection manager is never used
+          connection manager 'CM_Broken' is not referenced by any task or configuration
+          at Missing_Connection_Reference line 27
+          evidence: CM_Broken
+          fix: Remove the unused connection manager or wire it into the task that needs it.
+  WARNING SSV105  Connection manager is never used
+          connection manager 'CM_BadId' is not referenced by any task or configuration
+          at Missing_Connection_Reference line 31
+          evidence: CM_BadId
+          fix: Remove the unused connection manager or wire it into the task that needs it.
+  WARNING SSV107  Connection managers share an identical connection string
+          2 connection managers share the same connection string: CM_BadId, CM_Unused
+          at Missing_Connection_Reference line 23
+          evidence: managers: CM_BadId, CM_Unused
+          fix: Keep a single connection manager and reference it from every task.
+  WARNING SSV108  Connection manager identifier is missing or malformed
+          connection manager 'CM_BadId' has no valid GUID DTSID
+          at Missing_Connection_Reference line 31
+          evidence: not-a-guid
+          fix: Recreate the connection manager in the designer so it receives a new DTSID.
+
+FAIL /workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/not_a_package.dtsx  [1 error]
+  ERROR   SSV004  File is not an SSIS package
+          root element <Project> is not a DTS:Executable package
+          at (package root) line 2
+          evidence: reason=not_a_package; line=2
+          fix: Point the validator at the .dtsx packages inside the SSIS project.
+
+FAIL /workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/security_issues.dtsx  (Security_Issues)  [1 info, 2 warning, 2 error]
+  ERROR   SSV601  Connection string contains a plaintext secret
+          connection manager 'CM_LegacySql' stores 1 secret value(s) in plaintext
+          at Security_Issues line 15
+          evidence: secret keys: Password; value=***
+          fix: Remove the credential from the connection string and supply it through a secure configuration (SQL configuration table with encryption, or a secret store) at runtime.
+  ERROR   SSV602  Secret-valued property is not marked sensitive
+          property 'Password' on connection manager 'CM_LegacySql' holds a secret but is not marked Sensitive
+          at Security_Issues line 15
+          evidence: key=Password; value=***
+          fix: Mark the property sensitive in the designer, or move the value to a secure configuration.
+  WARNING SSV408  Connection strings contain secrets that will not be saved
+          connection manager 'CM_LegacySql' has secret values that DontSaveSensitive will strip
+          at Security_Issues line 15
+          evidence: secret keys: Password
+          fix: Supply credentials from a configuration, or use a protection level that persists them securely.
+  WARNING SSV603  SQL command embeds a credential literal
+          command property 'SqlStatementSource' embeds a credential literal
+          at Security_Issues\Load Sales line 27
+          evidence: CREATE LOGIN etl_runner WITH PASSWORD=***;
+          fix: Use integrated authentication, a parameterized command, or a secret store lookup.
+  INFO    SSV605  Connection string uses SQL authentication
+          connection manager 'CM_LegacySql' authenticates with a SQL user id
+          at Security_Issues line 15
+          evidence: Data Source=sql01;Initial Catalog=Sales;Provider=SQLNCLI11.1;User ID=etl_runner;Password=***
+          fix: Prefer Integrated Security=SSPI where possible; otherwise supply the credential from a secure configuration.
+
+FAIL /workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/structural_issues.dtsx  (Package)  [1 info, 1 warning, 5 error]
+  ERROR   SSV005  Package executable type is missing or not Microsoft.Package
+          package root declares ExecutableType 'Microsoft.Pipeline' instead of 'Microsoft.Package'
+          at Package
+          evidence: ExecutableType=Microsoft.Pipeline
+          fix: Open the file in Visual Studio/BIDS and save it as an SSIS package, or validate the correct file from the SSIS project.
+  ERROR   SSV006  Package has no ObjectName
+          package has no ObjectName attribute or ObjectName property
+          at Package
+          evidence: ObjectName missing
+          fix: Set the package Name property before deployment.
+  ERROR   SSV102  Duplicate connection manager identifier
+          connection manager DTSID {12121212-0000-0000-0000-000000000010} is used by 'CM_NoProvider' and 'CM_DuplicateId'
+          at Package line 14
+          evidence: {12121212-0000-0000-0000-000000000010}
+          fix: Regenerate the DTSID of the duplicate (designer: delete and recreate the manager).
+  ERROR   SSV103  Connection manager definition is incomplete
+          connection manager is missing CreationName
+          at Package line 10
+          evidence: CM_NoProvider
+          fix: Complete the name and provider properties in the connection manager editor.
+  ERROR   SSV305  Task has no executable identifier
+          task 'Package\Task Without Id' has no DTSID
+          at Package\Task Without Id line 25
+          evidence: DTSID absent
+          fix: Recreate the task in the designer so it receives a DTSID.
+  WARNING SSV009  Package version metadata is missing or malformed
+          package declares no version metadata
+          at Package
+          evidence: PackageFormatVersion, VersionMajor, VersionMinor, VersionBuild all absent
+          fix: Let the designer populate the version properties and increment VersionBuild on release.
+  INFO    SSV008  Unrecognised task type
+          task 'Third Party Task' uses unrecognised type 'Vendor.SpecialTask'
+          at Package\Third Party Task line 20
+          evidence: Vendor.SpecialTask
+          fix: Confirm the referenced custom task or third-party component is installed on every server that will run the package.
+
+FAIL /workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/unsafe_doctype.dtsx  [1 error]
+  ERROR   SSV002  Unsafe XML construct rejected
+          DOCTYPE declarations are not allowed in SSIS packages (they enable external entity and entity-expansion attacks)
+          at (package root) line 2
+          evidence: reason=doctype_forbidden; line=2
+          fix: Do not open the file in any tool until its provenance is confirmed; regenerate the package from a trusted source.
+
+FAIL /workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/userkey_protection.dtsx  (UserKey_Protection)  [1 warning]
+  WARNING SSV405  Protection level is tied to the current user profile
+          protection level 'EncryptAllWithUserKey' encrypts with the current user key and will not open under another account
+          at UserKey_Protection
+          evidence: ProtectionLevel=4
+          fix: Use EncryptSensitiveWithPassword or a project-level protection level that fits automated deployment.
+
+OK   /workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/valid_package.dtsx  (Reference_Valid_Package)
+
+FAILED: 32 error(s), 23 warning(s), 5 info(s) — exit 1

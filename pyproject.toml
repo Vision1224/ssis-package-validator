@@ -1,0 +1,79 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ssis-package-validator"
+version = "1.0.0"
+description = "Static analyzer for SSIS .dtsx packages: configuration errors, broken references, duplicate identifiers and actionable warnings. No execution, no database connections."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Damian Valencia", email = "damianv2420@gmail.com" }]
+keywords = ["ssis", "dtsx", "static-analysis", "sql-server", "etl", "linter", "validator"]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Software Development :: Quality Assurance",
+  "Topic :: System :: Software Distribution",
+]
+# Zero runtime dependencies on purpose: the validator must run in locked-down
+# build agents where installing packages from the internet is not allowed.
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0", "pytest-cov>=4.0", "jsonschema>=4.18", "ruff>=0.5"]
+
+[project.scripts]
+ssis-validate = "ssis_validator.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/Vision1224/ssis-package-validator"
+Issues = "https://github.com/Vision1224/ssis-package-validator/issues"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+minversion = "7.0"
+testpaths = ["tests"]
+pythonpath = ["src", "tests"]
+addopts = "-ra"
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+source = ["ssis_validator"]
+branch = true
+# Entered through ``python -m ssis_validator`` in tests/test_entry_points.py; the
+# subprocess is not traced, so counting it here would only add noise.
+omit = ["*/ssis_validator/__main__.py"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"
+exclude = [".git", "build", "dist"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["B011", "B017", "E402"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["ssis_validator", "support"]

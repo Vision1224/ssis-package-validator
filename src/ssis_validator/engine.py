@@ -1,0 +1,203 @@
+"""Analysis orchestration: discover packages, run rules, build the report."""
+
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from typing import FrozenSet, List, Optional, Sequence
+
+from . import __version__
+from .errors import InputError, PackageParseError
+from .models import (
+    Finding,
+    Location,
+    PackageResult,
+    Report,
+    Severity,
+    count_severities,
+)
+from .package import parse_package_file
+from .rules import all_rules, load_builtin_rules
+from .rules.parse_rules import PARSE_RULE_BY_REASON, PARSE_RULES
+from .safe_xml import SafeXmlLimits
+
+PACKAGE_SUFFIX = ".dtsx"
+TIMESTAMP_ENV = "SSIS_VALIDATOR_TIMESTAMP"
+
+
+@dataclass
+class AnalysisOptions:
+    fail_on: Optional[Severity] = Severity.ERROR
+    min_severity: Severity = Severity.INFO
+    select_rules: Optional[FrozenSet[str]] = None
+    ignore_rules: FrozenSet[str] = frozenset()
+    limits: SafeXmlLimits = field(default_factory=SafeXmlLimits)
+    recursive: bool = True
+
+    def rule_ids(self) -> List[str]:
+        load_builtin_rules()
+        available = {rule.meta.rule_id for rule in all_rules()} | set(PARSE_RULES)
+        selected = set(self.select_rules) if self.select_rules is not None else available
+        return sorted(selected & available - set(self.ignore_rules))
+
+    def options_payload(self) -> dict:
+        return {
+            "fail_on": self.fail_on.value if self.fail_on else "none",
+            "min_severity": self.min_severity.value,
+            "select_rules": sorted(self.select_rules) if self.select_rules is not None else None,
+            "ignore_rules": sorted(self.ignore_rules),
+            "recursive": self.recursive,
+        }
+
+
+def discover_packages(paths: Sequence[str], *, recursive: bool = True) -> List[str]:
+    """Expand files/directories into a deterministic list of package paths."""
+
+    if not paths:
+        raise InputError("no input paths were provided")
+
+    discovered: List[str] = []
+    seen: set = set()
+    for raw in paths:
+        path = os.fspath(raw)
+        if os.path.isdir(path):
+            pattern = "**/*" + PACKAGE_SUFFIX if recursive else "*" + PACKAGE_SUFFIX
+            matches = sorted(
+                (str(candidate) for candidate in _glob(path, pattern)), key=lambda item: item.lower()
+            )
+            if not matches:
+                raise InputError(f"no {PACKAGE_SUFFIX} files found under '{path}'")
+            for match in matches:
+                if os.path.isfile(match):
+                    _append(discovered, seen, match)
+            continue
+        if os.path.isfile(path):
+            _append(discovered, seen, path)
+            continue
+        raise InputError(f"input path does not exist: '{path}'")
+
+    discovered.sort(key=lambda item: item.lower())
+    return discovered
+
+
+def _glob(root: str, pattern: str):
+    import glob
+
+    return glob.glob(os.path.join(root, pattern), recursive=True)
+
+
+def _append(discovered: List[str], seen: set, path: str) -> None:
+    key = os.path.normcase(os.path.abspath(path))
+    if key in seen:
+        return
+    seen.add(key)
+    discovered.append(path)
+
+
+def _timestamp() -> str:
+    override = os.environ.get(TIMESTAMP_ENV)
+    if override:
+        return override
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _finding_from_parse_error(path: str, exc: PackageParseError) -> Finding:
+    rule_id = PARSE_RULE_BY_REASON.get(exc.reason, "SSV001")
+    meta = PARSE_RULES[rule_id]
+    evidence_parts = [f"reason={exc.reason}"]
+    if exc.line is not None:
+        evidence_parts.append(f"line={exc.line}")
+    return Finding(
+        rule_id=meta.rule_id,
+        severity=meta.severity,
+        category=meta.category,
+        title=meta.title,
+        message=exc.message,
+        location=Location(package=path, object_path="", line=exc.line),
+        remediation=meta.remediation,
+        evidence="; ".join(evidence_parts),
+    )
+
+
+def _passes_filter(finding: Finding, options: AnalysisOptions, rule_ids: set) -> bool:
+    if finding.rule_id not in rule_ids:
+        return False
+    return finding.severity.rank >= options.min_severity.rank
+
+
+def analyze_file(path: str, options: AnalysisOptions, rule_ids: Optional[set] = None) -> PackageResult:
+    """Analyze one package file. Parse failures become findings, never exceptions."""
+
+    rule_ids = rule_ids if rule_ids is not None else set(options.rule_ids())
+    try:
+        package = parse_package_file(path, limits=options.limits)
+    except PackageParseError as exc:
+        finding = _finding_from_parse_error(path, exc)
+        result = PackageResult(path=path, package_name=None, status="parse_error", parse_error=exc.message)
+        if _passes_filter(finding, options, rule_ids):
+            result.add(finding)
+        return result
+
+    result = PackageResult(
+        path=path,
+        package_name=package.name,
+        status="parsed",
+        stats=package.stats,
+    )
+    load_builtin_rules()
+    for rule in all_rules():
+        if rule.meta.rule_id not in rule_ids:
+            continue
+        for finding in rule.check(package):
+            if _passes_filter(finding, options, rule_ids):
+                result.add(finding)
+    return result
+
+
+def analyze(paths: Sequence[str], options: Optional[AnalysisOptions] = None) -> Report:
+    """Run the validator over *paths* and return a complete :class:`Report`."""
+
+    load_builtin_rules()
+    options = options or AnalysisOptions()
+    rule_ids = set(options.rule_ids())
+    packages = discover_packages(paths, recursive=options.recursive)
+
+    report = Report(
+        tool_version=__version__,
+        generated_at=_timestamp(),
+        options=options.options_payload(),
+        rules_applied=sorted(rule_ids),
+    )
+    for path in packages:
+        report.packages.append(analyze_file(path, options, rule_ids))
+
+    counts = count_severities(list(report.all_findings()))
+    if options.fail_on is None:
+        report.exit_code = 0
+    else:
+        failing = sum(
+            count
+            for severity, count in counts.items()
+            if Severity.parse(severity).rank >= options.fail_on.rank
+        )
+        report.exit_code = 1 if failing else 0
+    report.status = "failed" if report.exit_code else "passed"
+    return report
+
+
+def render_rule_catalog() -> str:
+    """Human-readable rule catalog for ``--list-rules``."""
+
+    load_builtin_rules()
+    from .rules import rule_metadata
+
+    lines: List[str] = []
+    current_category = None
+    for meta in sorted(rule_metadata(), key=lambda item: item.rule_id):
+        if meta.category != current_category:
+            current_category = meta.category
+            lines.append("")
+            lines.append(f"[{current_category}]")
+        lines.append(f"  {meta.rule_id:<7} {meta.severity.value:<8} {meta.title}")
+    return "\n".join(lines).lstrip("\n")
