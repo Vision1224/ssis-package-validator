@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<DTS:Executable xmlns:DTS="www.microsoft.com/SqlServer/Dts"
+  DTS:ExecutableType="Microsoft.Package"
+  DTS:ObjectName="Duplicate_Identifiers"
+  DTS:DTSID="{bbbbbbbb-0000-0000-0000-000000000001}"
+  DTS:PackageType="5">
+  <DTS:Property DTS:Name="PackageFormatVersion">8</DTS:Property>
+  <DTS:Property DTS:Name="VersionMajor">1</DTS:Property>
+  <DTS:Property DTS:Name="VersionMinor">0</DTS:Property>
+  <DTS:Property DTS:Name="VersionBuild">3</DTS:Property>
+  <DTS:Property DTS:Name="ProtectionLevel">0</DTS:Property>
+  <DTS:Property DTS:Name="LoggingMode">1</DTS:Property>
+  <DTS:Property DTS:Name="Description">Duplicate identifiers used by the acceptance suite.</DTS:Property>
+  <DTS:ConnectionManagers>
+    <DTS:ConnectionManager DTS:CreationName="OLEDB" DTS:DTSID="{bbbbbbbb-0000-0000-0000-000000000010}" DTS:ObjectName="CM_Staging">
+      <DTS:Property DTS:Name="ObjectName">CM_Staging</DTS:Property>
+      <DTS:Property DTS:Name="ConnectionString">Data Source=localhost;Initial Catalog=Staging;Provider=SQLNCLI11.1;Integrated Security=SSPI;</DTS:Property>
+    </DTS:ConnectionManager>
+  </DTS:ConnectionManagers>
+  <DTS:Variables>
+    <DTS:Variable DTS:DTSID="{bbbbbbbb-0000-0000-0000-000000000020}" DTS:ObjectName="BatchId">
+      <DTS:Property DTS:Name="Namespace">User</DTS:Property>
+      <DTS:Property DTS:Name="Value">0</DTS:Property>
+    </DTS:Variable>
+    <DTS:Variable DTS:DTSID="{bbbbbbbb-0000-0000-0000-000000000021}" DTS:ObjectName="BatchId">
+      <DTS:Property DTS:Name="Namespace">User</DTS:Property>
+      <DTS:Property DTS:Name="Value">1</DTS:Property>
+    </DTS:Variable>
+  </DTS:Variables>
+  <DTS:Executables>
+    <DTS:Executable DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:DTSID="{bbbbbbbb-0000-0000-0000-000000000030}" DTS:ObjectName="Step A">
+      <DTS:Property DTS:Name="Description">First copy of the duplicated task.</DTS:Property>
+      <DTS:Property DTS:Name="Connection">CM_Staging</DTS:Property>
+      <DTS:Property DTS:Name="SqlStatementSource">SELECT 1</DTS:Property>
+      <DTS:Property DTS:Name="FailPackageOnFailure">1</DTS:Property>
+      <DTS:PropertyExpression DTS:Name="SqlStatementSource">"SELECT " + (DT_WSTR, 20)@[User::BatchId]</DTS:PropertyExpression>
+    </DTS:Executable>
+    <DTS:Executable DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:DTSID="{bbbbbbbb-0000-0000-0000-000000000030}" DTS:ObjectName="Step A">
+      <DTS:Property DTS:Name="Description">Second copy of the duplicated task.</DTS:Property>
+      <DTS:Property DTS:Name="Connection">CM_Staging</DTS:Property>
+      <DTS:Property DTS:Name="SqlStatementSource">SELECT 2</DTS:Property>
+      <DTS:Property DTS:Name="FailPackageOnFailure">1</DTS:Property>
+    </DTS:Executable>
+    <DTS:Executable DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:DTSID="{bbbbbbbb-0000-0000-0000-000000000031}" DTS:ObjectName="Step B">
+      <DTS:Property DTS:Name="Description">Second step.</DTS:Property>
+      <DTS:Property DTS:Name="Connection">CM_Staging</DTS:Property>
+      <DTS:Property DTS:Name="SqlStatementSource">SELECT 3</DTS:Property>
+      <DTS:Property DTS:Name="FailPackageOnFailure">1</DTS:Property>
+    </DTS:Executable>
+    <DTS:Executable DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:DTSID="{bbbbbbbb-0000-0000-0000-000000000032}" DTS:ObjectName="STEP B">
+      <DTS:Property DTS:Name="Description">Case-colliding third step.</DTS:Property>
+      <DTS:Property DTS:Name="Connection">CM_Staging</DTS:Property>
+      <DTS:Property DTS:Name="SqlStatementSource">SELECT 4</DTS:Property>
+      <DTS:Property DTS:Name="FailPackageOnFailure">1</DTS:Property>
+    </DTS:Executable>
+    <DTS:Executable DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:DTSID="{bbbbbbbb-0000-0000-0000-000000000033}" DTS:ObjectName="Step C">
+      <DTS:Property DTS:Name="Description">Final step.</DTS:Property>
+      <DTS:Property DTS:Name="Connection">CM_Staging</DTS:Property>
+      <DTS:Property DTS:Name="SqlStatementSource">SELECT 5</DTS:Property>
+      <DTS:Property DTS:Name="FailPackageOnFailure">1</DTS:Property>
+    </DTS:Executable>
+  </DTS:Executables>
+  <DTS:PrecedenceConstraints>
+    <DTS:PrecedenceConstraint DTS:DTSID="{bbbbbbbb-0000-0000-0000-000000000040}" DTS:ObjectName="A -> B"
+      DTS:From="Duplicate_Identifiers\Step A" DTS:To="Duplicate_Identifiers\Step B">
+      <DTS:Property DTS:Name="Value">0</DTS:Property>
+    </DTS:PrecedenceConstraint>
+    <DTS:PrecedenceConstraint DTS:DTSID="{bbbbbbbb-0000-0000-0000-000000000040}" DTS:ObjectName="B -> C"
+      DTS:From="Duplicate_Identifiers\Step B" DTS:To="Duplicate_Identifiers\Step C">
+      <DTS:Property DTS:Name="Value">0</DTS:Property>
+    </DTS:PrecedenceConstraint>
+  </DTS:PrecedenceConstraints>
+  <DTS:EventHandlers>
+    <DTS:EventHandler DTS:DTSID="{bbbbbbbb-0000-0000-0000-000000000050}" DTS:ObjectName="OnError">
+      <DTS:Property DTS:Name="EventName">OnError</DTS:Property>
+    </DTS:EventHandler>
+  </DTS:EventHandlers>
+</DTS:Executable>

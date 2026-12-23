@@ -1,0 +1,74 @@
+[structure]
+  SSV001  error    Package file is not well-formed XML
+
+[security]
+  SSV002  error    Unsafe XML construct rejected
+  SSV003  error    Package exceeds XML safety limits
+
+[structure]
+  SSV004  error    File is not an SSIS package
+  SSV005  error    Package executable type is missing or not Microsoft.Package
+  SSV006  error    Package has no ObjectName
+  SSV007  warning  Package contains no tasks
+  SSV008  info     Unrecognised task type
+  SSV009  warning  Package version metadata is missing or malformed
+
+[connections]
+  SSV101  error    Duplicate connection manager name
+  SSV102  error    Duplicate connection manager identifier
+  SSV103  error    Connection manager definition is incomplete
+  SSV104  error    Connection manager has no connection string
+  SSV105  warning  Connection manager is never used
+  SSV106  error    Reference to a missing connection manager
+  SSV107  warning  Connection managers share an identical connection string
+  SSV108  warning  Connection manager identifier is missing or malformed
+
+[references]
+  SSV201  error    Expression references an undefined variable or parameter
+  SSV202  error    Precedence constraint points at a missing executable
+  SSV203  error    Precedence constraint has no usable condition
+  SSV204  warning  Variable is declared but never used
+  SSV205  warning  Top-level task is not connected to the control flow
+  SSV206  error    Precedence constraint links a task to itself
+  SSV207  error    Precedence constraints form a cycle
+  SSV208  info     Project parameter reference cannot be verified from the package
+
+[duplicates]
+  SSV301  error    Duplicate executable identifier
+  SSV302  error    Duplicate task name in the same container
+  SSV303  error    Duplicate variable in the same scope
+  SSV304  error    Duplicate precedence constraint identifier
+  SSV305  error    Task has no executable identifier
+  SSV306  warning  Sibling task names differ only by letter case
+
+[configuration]
+  SSV401  error    Package configuration targets a missing object
+  SSV402  error    Package configuration targets an unknown property
+  SSV403  warning  Package configuration entry is empty
+  SSV404  error    Protection level requires a password that is not set
+  SSV405  warning  Protection level is tied to the current user profile
+  SSV406  error    Package protection level is invalid
+  SSV407  warning  Configuration filter is required but missing
+  SSV408  warning  Connection strings contain secrets that will not be saved
+  SSV409  warning  Unknown package configuration type
+  SSV410  info     Package configuration property path format is not supported
+
+[best-practices]
+  SSV501  warning  Task has no description
+  SSV502  warning  Task is disabled
+  SSV503  warning  Package logging is not enabled
+  SSV504  warning  Task has no failure path
+  SSV505  warning  Data Flow task has no components
+  SSV506  info     Package has no description
+  SSV507  warning  Package defines no event handlers
+
+[security]
+  SSV601  error    Connection string contains a plaintext secret
+  SSV602  error    Secret-valued property is not marked sensitive
+  SSV603  warning  SQL command embeds a credential literal
+
+[configuration]
+  SSV604  error    Configuration writes a secret into a plaintext source
+
+[security]
+  SSV605  info     Connection string uses SQL authentication

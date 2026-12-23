@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<DTS:Executable xmlns:DTS="www.microsoft.com/SqlServer/Dts"
+  DTS:ExecutableType="Microsoft.Package"
+  DTS:ObjectName="Best_Practice_Warnings"
+  DTS:DTSID="{99999999-0000-0000-0000-000000000001}"
+  DTS:PackageType="5">
+  <DTS:Property DTS:Name="PackageFormatVersion">8</DTS:Property>
+  <DTS:Property DTS:Name="VersionMajor">1</DTS:Property>
+  <DTS:Property DTS:Name="VersionMinor">0</DTS:Property>
+  <DTS:Property DTS:Name="VersionBuild">1</DTS:Property>
+  <DTS:Property DTS:Name="ProtectionLevel">0</DTS:Property>
+  <DTS:Executables>
+    <DTS:Executable DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:DTSID="{99999999-0000-0000-0000-000000000030}" DTS:ObjectName="No Description">
+      <DTS:Property DTS:Name="SqlStatementSource">SELECT 1</DTS:Property>
+      <DTS:Property DTS:Name="FailPackageOnFailure">1</DTS:Property>
+    </DTS:Executable>
+    <DTS:Executable DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:DTSID="{99999999-0000-0000-0000-000000000031}" DTS:ObjectName="Disabled Step">
+      <DTS:Property DTS:Name="Description">Task that is disabled in production.</DTS:Property>
+      <DTS:Property DTS:Name="Disabled">1</DTS:Property>
+      <DTS:Property DTS:Name="SqlStatementSource">SELECT 2</DTS:Property>
+      <DTS:Property DTS:Name="FailPackageOnFailure">1</DTS:Property>
+    </DTS:Executable>
+    <DTS:Executable DTS:ExecutableType="Microsoft.Pipeline" DTS:DTSID="{99999999-0000-0000-0000-000000000032}" DTS:ObjectName="Empty Flow">
+      <DTS:Property DTS:Name="Description">Data flow task that contains no components.</DTS:Property>
+      <DTS:ObjectData>
+        <pipeline><components></components></pipeline>
+      </DTS:ObjectData>
+    </DTS:Executable>
+  </DTS:Executables>
+  <DTS:PrecedenceConstraints>
+    <DTS:PrecedenceConstraint DTS:DTSID="{99999999-0000-0000-0000-000000000040}" DTS:ObjectName="A -> B"
+      DTS:From="Best_Practice_Warnings\No Description" DTS:To="Best_Practice_Warnings\Disabled Step">
+      <DTS:Property DTS:Name="Value">0</DTS:Property>
+    </DTS:PrecedenceConstraint>
+    <DTS:PrecedenceConstraint DTS:DTSID="{99999999-0000-0000-0000-000000000041}" DTS:ObjectName="B -> C"
+      DTS:From="Best_Practice_Warnings\Disabled Step" DTS:To="Best_Practice_Warnings\Empty Flow">
+      <DTS:Property DTS:Name="Value">0</DTS:Property>
+    </DTS:PrecedenceConstraint>
+  </DTS:PrecedenceConstraints>
+</DTS:Executable>

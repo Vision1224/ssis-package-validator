@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<DTS:Executable xmlns:DTS="www.microsoft.com/SqlServer/Dts"
+  DTS:ExecutableType="Microsoft.Package"
+  DTS:ObjectName="Security_Issues"
+  DTS:DTSID="{ffffffff-0000-0000-0000-000000000001}"
+  DTS:PackageType="5">
+  <DTS:Property DTS:Name="PackageFormatVersion">8</DTS:Property>
+  <DTS:Property DTS:Name="VersionMajor">1</DTS:Property>
+  <DTS:Property DTS:Name="VersionMinor">0</DTS:Property>
+  <DTS:Property DTS:Name="VersionBuild">6</DTS:Property>
+  <DTS:Property DTS:Name="ProtectionLevel">0</DTS:Property>
+  <DTS:Property DTS:Name="LoggingMode">1</DTS:Property>
+  <DTS:Property DTS:Name="Description">Secret exposure faults used by the acceptance suite.</DTS:Property>
+  <DTS:ConnectionManagers>
+    <DTS:ConnectionManager DTS:CreationName="OLEDB" DTS:DTSID="{ffffffff-0000-0000-0000-000000000010}" DTS:ObjectName="CM_LegacySql">
+      <DTS:Property DTS:Name="ObjectName">CM_LegacySql</DTS:Property>
+      <DTS:Property DTS:Name="ConnectionString">Data Source=sql01;Initial Catalog=Sales;Provider=SQLNCLI11.1;User ID=etl_runner;Password=SuperSecret!2024;</DTS:Property>
+      <DTS:Property DTS:Name="Password">SuperSecret!2024</DTS:Property>
+    </DTS:ConnectionManager>
+    <DTS:ConnectionManager DTS:CreationName="OLEDB" DTS:DTSID="{ffffffff-0000-0000-0000-000000000011}" DTS:ObjectName="CM_MarkedSecret">
+      <DTS:Property DTS:Name="ObjectName">CM_MarkedSecret</DTS:Property>
+      <DTS:Property DTS:Name="ConnectionString">Data Source=sql02;Initial Catalog=Sales;Provider=SQLNCLI11.1;Integrated Security=SSPI;</DTS:Property>
+      <DTS:Property sensitive="1" DTS:Name="Password">AQAAANCMnd8BFdERjHoAwE/Cl+sBAAAAexampleencryptedblobvalue</DTS:Property>
+    </DTS:ConnectionManager>
+  </DTS:ConnectionManagers>
+  <DTS:Executables>
+    <DTS:Executable DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:DTSID="{ffffffff-0000-0000-0000-000000000030}" DTS:ObjectName="Load Sales">
+      <DTS:Property DTS:Name="Description">Runs a statement that embeds a credential.</DTS:Property>
+      <DTS:Property DTS:Name="Connection">CM_LegacySql</DTS:Property>
+      <DTS:Property DTS:Name="SqlStatementSource">CREATE LOGIN etl_runner WITH PASSWORD='Hunter2!';</DTS:Property>
+      <DTS:Property DTS:Name="FailPackageOnFailure">1</DTS:Property>
+    </DTS:Executable>
+    <DTS:Executable DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:DTSID="{ffffffff-0000-0000-0000-000000000031}" DTS:ObjectName="Probe Sales">
+      <DTS:Property DTS:Name="Description">Reads a row through the marked connection.</DTS:Property>
+      <DTS:Property DTS:Name="Connection">CM_MarkedSecret</DTS:Property>
+      <DTS:Property DTS:Name="SqlStatementSource">SELECT TOP (1) 1</DTS:Property>
+      <DTS:Property DTS:Name="FailPackageOnFailure">1</DTS:Property>
+    </DTS:Executable>
+  </DTS:Executables>
+  <DTS:PrecedenceConstraints>
+    <DTS:PrecedenceConstraint DTS:DTSID="{ffffffff-0000-0000-0000-000000000040}" DTS:ObjectName="Load -> Probe"
+      DTS:From="Security_Issues\Load Sales" DTS:To="Security_Issues\Probe Sales">
+      <DTS:Property DTS:Name="Value">0</DTS:Property>
+    </DTS:PrecedenceConstraint>
+  </DTS:PrecedenceConstraints>
+  <DTS:EventHandlers>
+    <DTS:EventHandler DTS:DTSID="{ffffffff-0000-0000-0000-000000000050}" DTS:ObjectName="OnError">
+      <DTS:Property DTS:Name="EventName">OnError</DTS:Property>
+    </DTS:EventHandler>
+  </DTS:EventHandlers>
+</DTS:Executable>

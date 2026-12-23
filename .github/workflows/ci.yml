@@ -1,0 +1,194 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install ruff
+        run: python -m pip install --upgrade ruff
+      - name: Ruff
+        run: python -m ruff check src tests scripts
+
+  test:
+    name: test (python ${{ matrix.python-version }})
+    # Python 3.9 is not available for ubuntu-latest (26.04) images, so pin the
+    # oldest supported interpreter to 22.04 instead of dropping coverage.
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+        include:
+          - os: ubuntu-22.04
+            python-version: "3.9"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install test dependencies
+        run: python -m pip install --upgrade pip pytest pytest-cov jsonschema
+      - name: Install the package so the console script is exercised
+        run: python -m pip install --no-deps .
+      - name: Run tests
+        run: python -m pytest -q --cov=ssis_validator --cov-report=term
+
+  installed-smoke:
+    name: installed-smoke (python ${{ matrix.python-version }})
+    # The installed console script is what users run. Prove it on the oldest and
+    # newest supported interpreters, not just the interpreter used for release.
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        python-version: ["3.10", "3.13"]
+        include:
+          - os: ubuntu-22.04
+            python-version: "3.9"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install the package (no runtime dependencies)
+        run: python -m pip install --no-deps .
+      - name: Console script reports its version
+        run: ssis-validate --version
+      - name: Clean package passes
+        run: ssis-validate samples/valid_package.dtsx
+      - name: Corpus fails with the documented exit code
+        run: |
+          set +e
+          ssis-validate samples/ --format json --output report.json
+          code=$?
+          set -e
+          echo "ssis-validate exited with $code"
+          test "$code" -eq 1
+      - name: Module entry point works
+        run: python -m ssis_validator --version
+      - name: XXE payload is refused, not parsed
+        run: |
+          printf '%s' '<?xml version="1.0"?><!DOCTYPE x [<!ENTITY e SYSTEM "file:///etc/passwd">]><x>&e;</x>' > xxe.dtsx
+          set +e
+          out=$(ssis-validate xxe.dtsx)
+          code=$?
+          set -e
+          echo "$out"
+          test "$code" -eq 1
+          echo "$out" | grep -q SSV002
+
+  validate-samples:
+    name: validate synthetic corpus
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the package (no runtime dependencies)
+        run: python -m pip install .
+      - name: Show the catalog
+        run: ssis-validate --list-rules
+      - name: Clean package passes
+        run: ssis-validate samples/valid_package.dtsx
+      - name: Dirty corpus fails with the documented exit code
+        run: |
+          set +e
+          ssis-validate samples/ --format json --output ssis-report.json
+          code=$?
+          set -e
+          echo "ssis-validate exited with $code"
+          test "$code" -eq 1
+      - name: Summary
+        run: |
+          python - <<'PY'
+          import json
+          report = json.load(open("ssis-report.json"))
+          summary = report["summary"]
+          print(f"packages={summary['packages_scanned']} "
+                f"errors={summary['errors']} warnings={summary['warnings']} "
+                f"infos={summary['infos']}")
+          assert summary["packages_scanned"] == 14
+          assert summary["packages_failed_to_parse"] == 3
+          assert summary["findings_total"] == 60
+          PY
+      - name: Reports are reproducible
+        run: |
+          set +e
+          SSIS_VALIDATOR_TIMESTAMP=2000-01-01T00:00:00Z ssis-validate samples/ \
+            --format json --relative-paths --output /tmp/report-a.json
+          first=$?
+          SSIS_VALIDATOR_TIMESTAMP=2000-01-01T00:00:00Z ssis-validate samples/ \
+            --format json --relative-paths --output /tmp/report-b.json
+          second=$?
+          set -e
+          echo "corpus exit codes: $first, $second"
+          test "$first" -eq 1
+          test "$second" -eq 1
+          cmp /tmp/report-a.json /tmp/report-b.json
+          echo "two pinned runs are byte-identical"
+      - name: Reports are privacy-safe
+        run: |
+          if grep -E 'SuperSecret!2024|Hunter2!|TopSecret|/home/|/workspace/' /tmp/report-a.json; then
+            echo "report leaked a secret or an absolute path" >&2
+            exit 1
+          fi
+          echo "no secrets and no absolute paths"
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ssis-report
+          path: ssis-report.json
+          if-no-files-found: warn
+      - name: Verify committed evidence checksums
+        run: (cd evidence && sha256sum -c SHA256SUMS)
+      - name: Regenerate committed evidence and fail if it drifted
+        run: |
+          python -m pip install pytest pytest-cov ruff jsonschema
+          python scripts/render_rules_doc.py
+          python scripts/generate_evidence.py --skip-tests
+          git diff --exit-code -- docs/RULES.md evidence/
+          echo "docs and evidence match the code on this machine"
+
+  release-artifacts:
+    name: release artifacts (clean checkout)
+    runs-on: ubuntu-latest
+    steps:
+      # Verify the proposed revision itself, not GitHub's synthetic merge commit,
+      # so the evidence names the exact release-candidate SHA.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install release tooling
+        run: python -m pip install --upgrade pip build jsonschema
+      - name: Verify the exact revision from git archive HEAD
+        run: python scripts/verify_release.py --clean-checkout --json-out release-evidence.json
+      - name: Upload artifacts and evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-candidate
+          path: |
+            dist/
+            release-evidence.json
+          if-no-files-found: warn

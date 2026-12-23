@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<DTS:Executable xmlns:DTS="www.microsoft.com/SqlServer/Dts"
+  DTS:ExecutableType="Microsoft.Package"
+  DTS:ObjectName="Configuration_Errors"
+  DTS:DTSID="{eeeeeeee-0000-0000-0000-000000000001}"
+  DTS:PackageType="5">
+  <DTS:Property DTS:Name="PackageFormatVersion">8</DTS:Property>
+  <DTS:Property DTS:Name="VersionMajor">1</DTS:Property>
+  <DTS:Property DTS:Name="VersionMinor">0</DTS:Property>
+  <DTS:Property DTS:Name="VersionBuild">4</DTS:Property>
+  <DTS:Property DTS:Name="ProtectionLevel">2</DTS:Property>
+  <DTS:Property DTS:Name="LoggingMode">1</DTS:Property>
+  <DTS:Property DTS:Name="Description">Package configuration faults used by the acceptance suite.</DTS:Property>
+  <DTS:ConnectionManagers>
+    <DTS:ConnectionManager DTS:CreationName="OLEDB" DTS:DTSID="{eeeeeeee-0000-0000-0000-000000000010}" DTS:ObjectName="CM_Staging">
+      <DTS:Property DTS:Name="ObjectName">CM_Staging</DTS:Property>
+      <DTS:Property DTS:Name="ConnectionString">Data Source=localhost;Initial Catalog=Staging;Provider=SQLNCLI11.1;Integrated Security=SSPI;</DTS:Property>
+    </DTS:ConnectionManager>
+  </DTS:ConnectionManagers>
+  <DTS:Variables>
+    <DTS:Variable DTS:DTSID="{eeeeeeee-0000-0000-0000-000000000020}" DTS:ObjectName="BatchId">
+      <DTS:Property DTS:Name="Namespace">User</DTS:Property>
+      <DTS:Property DTS:Name="Value">0</DTS:Property>
+    </DTS:Variable>
+  </DTS:Variables>
+  <DTS:Configurations>
+    <DTS:Configuration DTS:ObjectName="MissingVariableConfig" DTS:ConfigurationType="1"
+      DTS:ConfigurationString="C:\ssis\pkg.dtsconfig"
+      DTS:PropertyPath="\Package.Variables[User::MissingVar].Properties[Value]" />
+    <DTS:Configuration DTS:ObjectName="BadPropertyConfig" DTS:ConfigurationType="1"
+      DTS:ConfigurationString="C:\ssis\pkg.dtsconfig"
+      DTS:PropertyPath="\Package.Variables[User::BatchId].Properties[Bogus]" />
+    <DTS:Configuration DTS:ObjectName="MissingConnectionConfig" DTS:ConfigurationType="1"
+      DTS:ConfigurationString="C:\ssis\pkg.dtsconfig"
+      DTS:PropertyPath="\Package.Connections[CM_Ghost].Properties[ConnectionString]" />
+    <DTS:Configuration DTS:ObjectName="MissingExecutableConfig" DTS:ConfigurationType="1"
+      DTS:ConfigurationString="C:\ssis\pkg.dtsconfig"
+      DTS:PropertyPath="\Package.Executables[Ghost Task].Properties[SqlStatementSource]" />
+    <DTS:Configuration DTS:ObjectName="TableConfig" DTS:ConfigurationType="5"
+      DTS:ConfigurationString=""
+      DTS:PropertyPath="\Package.Variables[User::BatchId].Properties[Value]" />
+    <DTS:Configuration DTS:ObjectName="UnknownTypeConfig" DTS:ConfigurationType="9"
+      DTS:ConfigurationString="C:\ssis\pkg.dtsconfig"
+      DTS:PropertyPath="\Package.Variables[User::BatchId].Properties[Value]" />
+    <DTS:Configuration DTS:ObjectName="SecretConfig" DTS:ConfigurationType="1"
+      DTS:ConfigurationString="C:\ssis\secrets.dtsconfig"
+      DTS:PropertyPath="\Package.Variables[User::BatchId].Properties[Password]" />
+    <DTS:Configuration DTS:ObjectName="WeirdPathConfig" DTS:ConfigurationType="1"
+      DTS:ConfigurationString="C:\ssis\pkg.dtsconfig"
+      DTS:PropertyPath="\Package\Sequence\Properties[Disabled]" />
+  </DTS:Configurations>
+  <DTS:Executables>
+    <DTS:Executable DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:DTSID="{eeeeeeee-0000-0000-0000-000000000030}" DTS:ObjectName="Load">
+      <DTS:Property DTS:Name="Description">Loads staged rows into the warehouse.</DTS:Property>
+      <DTS:Property DTS:Name="Connection">CM_Staging</DTS:Property>
+      <DTS:Property DTS:Name="SqlStatementSource">SELECT 1</DTS:Property>
+      <DTS:Property DTS:Name="FailPackageOnFailure">1</DTS:Property>
+    </DTS:Executable>
+  </DTS:Executables>
+  <DTS:EventHandlers>
+    <DTS:EventHandler DTS:DTSID="{eeeeeeee-0000-0000-0000-000000000050}" DTS:ObjectName="OnError">
+      <DTS:Property DTS:Name="EventName">OnError</DTS:Property>
+    </DTS:EventHandler>
+  </DTS:EventHandlers>
+</DTS:Executable>

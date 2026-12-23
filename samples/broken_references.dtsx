@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<DTS:Executable xmlns:DTS="www.microsoft.com/SqlServer/Dts"
+  DTS:ExecutableType="Microsoft.Package"
+  DTS:ObjectName="Broken_References"
+  DTS:DTSID="{dddddddd-0000-0000-0000-000000000001}"
+  DTS:PackageType="5">
+  <DTS:Property DTS:Name="PackageFormatVersion">8</DTS:Property>
+  <DTS:Property DTS:Name="VersionMajor">1</DTS:Property>
+  <DTS:Property DTS:Name="VersionMinor">0</DTS:Property>
+  <DTS:Property DTS:Name="VersionBuild">5</DTS:Property>
+  <DTS:Property DTS:Name="ProtectionLevel">0</DTS:Property>
+  <DTS:Property DTS:Name="LoggingMode">1</DTS:Property>
+  <DTS:Property DTS:Name="Description">Reference faults used by the acceptance suite.</DTS:Property>
+  <DTS:ConnectionManagers>
+    <DTS:ConnectionManager DTS:CreationName="OLEDB" DTS:DTSID="{dddddddd-0000-0000-0000-000000000010}" DTS:ObjectName="CM_Staging">
+      <DTS:Property DTS:Name="ObjectName">CM_Staging</DTS:Property>
+      <DTS:Property DTS:Name="ConnectionString">Data Source=localhost;Initial Catalog=Staging;Provider=SQLNCLI11.1;Integrated Security=SSPI;</DTS:Property>
+    </DTS:ConnectionManager>
+  </DTS:ConnectionManagers>
+  <DTS:Variables>
+    <DTS:Variable DTS:DTSID="{dddddddd-0000-0000-0000-000000000020}" DTS:ObjectName="BatchId">
+      <DTS:Property DTS:Name="Namespace">User</DTS:Property>
+      <DTS:Property DTS:Name="Value">0</DTS:Property>
+    </DTS:Variable>
+    <DTS:Variable DTS:DTSID="{dddddddd-0000-0000-0000-000000000021}" DTS:ObjectName="Orphan">
+      <DTS:Property DTS:Name="Namespace">User</DTS:Property>
+      <DTS:Property DTS:Name="Value">unused</DTS:Property>
+    </DTS:Variable>
+  </DTS:Variables>
+  <DTS:Executables>
+    <DTS:Executable DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:DTSID="{dddddddd-0000-0000-0000-000000000030}" DTS:ObjectName="Load">
+      <DTS:Property DTS:Name="Description">Produces several broken expression references.</DTS:Property>
+      <DTS:Property DTS:Name="Connection">CM_Staging</DTS:Property>
+      <DTS:Property DTS:Name="SqlStatementSource">SELECT 1</DTS:Property>
+      <DTS:Property DTS:Name="FailPackageOnFailure">1</DTS:Property>
+      <DTS:PropertyExpression DTS:Name="SqlStatementSource">@[User::MissingVar] + " " + (DT_WSTR, 20)@[User::BatchId]</DTS:PropertyExpression>
+      <DTS:PropertyExpression DTS:Name="Description">@[System::NotARealSystemVariable]</DTS:PropertyExpression>
+      <DTS:PropertyExpression DTS:Name="Timeout">@[$Package::MissingParam]</DTS:PropertyExpression>
+      <DTS:PropertyExpression DTS:Name="DelayValidation">@[$Project::ProjectParam]</DTS:PropertyExpression>
+    </DTS:Executable>
+    <DTS:Executable DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:DTSID="{dddddddd-0000-0000-0000-000000000031}" DTS:ObjectName="Cleanup">
+      <DTS:Property DTS:Name="Description">Cleanup step with a constraint that has no condition.</DTS:Property>
+      <DTS:Property DTS:Name="Connection">CM_Staging</DTS:Property>
+      <DTS:Property DTS:Name="SqlStatementSource">SELECT 2</DTS:Property>
+      <DTS:Property DTS:Name="FailPackageOnFailure">1</DTS:Property>
+    </DTS:Executable>
+    <DTS:Executable DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:DTSID="{dddddddd-0000-0000-0000-000000000032}" DTS:ObjectName="Loop A">
+      <DTS:Property DTS:Name="Description">First half of a control-flow cycle.</DTS:Property>
+      <DTS:Property DTS:Name="Connection">CM_Staging</DTS:Property>
+      <DTS:Property DTS:Name="SqlStatementSource">SELECT 3</DTS:Property>
+      <DTS:Property DTS:Name="FailPackageOnFailure">1</DTS:Property>
+    </DTS:Executable>
+    <DTS:Executable DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:DTSID="{dddddddd-0000-0000-0000-000000000033}" DTS:ObjectName="Loop B">
+      <DTS:Property DTS:Name="Description">Second half of a control-flow cycle.</DTS:Property>
+      <DTS:Property DTS:Name="Connection">CM_Staging</DTS:Property>
+      <DTS:Property DTS:Name="SqlStatementSource">SELECT 4</DTS:Property>
+      <DTS:Property DTS:Name="FailPackageOnFailure">1</DTS:Property>
+    </DTS:Executable>
+    <DTS:Executable DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:DTSID="{dddddddd-0000-0000-0000-000000000034}" DTS:ObjectName="Lonely">
+      <DTS:Property DTS:Name="Description">Task that is not connected to the control flow.</DTS:Property>
+      <DTS:Property DTS:Name="Connection">CM_Staging</DTS:Property>
+      <DTS:Property DTS:Name="SqlStatementSource">SELECT 5</DTS:Property>
+      <DTS:Property DTS:Name="FailPackageOnFailure">1</DTS:Property>
+    </DTS:Executable>
+  </DTS:Executables>
+  <DTS:PrecedenceConstraints>
+    <DTS:PrecedenceConstraint DTS:DTSID="{dddddddd-0000-0000-0000-000000000040}" DTS:ObjectName="Load -> Cleanup"
+      DTS:From="Broken_References\Load" DTS:To="Broken_References\Cleanup">
+      <DTS:Property DTS:Name="Value">0</DTS:Property>
+    </DTS:PrecedenceConstraint>
+    <DTS:PrecedenceConstraint DTS:DTSID="{dddddddd-0000-0000-0000-000000000041}" DTS:ObjectName="Load -> Ghost"
+      DTS:From="Broken_References\Load" DTS:To="Broken_References\Ghost Task">
+      <DTS:Property DTS:Name="Value">0</DTS:Property>
+    </DTS:PrecedenceConstraint>
+    <DTS:PrecedenceConstraint DTS:DTSID="{dddddddd-0000-0000-0000-000000000042}" DTS:ObjectName="Loop A -> Loop B"
+      DTS:From="Broken_References\Loop A" DTS:To="Broken_References\Loop B">
+      <DTS:Property DTS:Name="Value">0</DTS:Property>
+    </DTS:PrecedenceConstraint>
+    <DTS:PrecedenceConstraint DTS:DTSID="{dddddddd-0000-0000-0000-000000000043}" DTS:ObjectName="Loop B -> Loop A"
+      DTS:From="Broken_References\Loop B" DTS:To="Broken_References\Loop A">
+      <DTS:Property DTS:Name="Value">0</DTS:Property>
+    </DTS:PrecedenceConstraint>
+    <DTS:PrecedenceConstraint DTS:DTSID="{dddddddd-0000-0000-0000-000000000044}" DTS:ObjectName="Loop A -> Cleanup"
+      DTS:From="Broken_References\Loop A" DTS:To="Broken_References\Cleanup"></DTS:PrecedenceConstraint>
+    <DTS:PrecedenceConstraint DTS:DTSID="{dddddddd-0000-0000-0000-000000000045}" DTS:ObjectName="Self"
+      DTS:From="Broken_References\Load" DTS:To="Broken_References\Load">
+      <DTS:Property DTS:Name="Value">0</DTS:Property>
+    </DTS:PrecedenceConstraint>
+  </DTS:PrecedenceConstraints>
+  <DTS:EventHandlers>
+    <DTS:EventHandler DTS:DTSID="{dddddddd-0000-0000-0000-000000000050}" DTS:ObjectName="OnError">
+      <DTS:Property DTS:Name="EventName">OnError</DTS:Property>
+    </DTS:EventHandler>
+  </DTS:EventHandlers>
+</DTS:Executable>

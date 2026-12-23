@@ -1,0 +1,354 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Vision1224/ssis-package-validator/schemas/report.schema.json",
+  "title": "SSIS Package Validator report",
+  "description": "Machine readable result of one ssis-validate run. The schema is versioned by schema_version; additive changes keep the same major version.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "tool",
+    "generated_at",
+    "options",
+    "rules_applied",
+    "summary",
+    "packages"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "tool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "version"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "const": "ssis-package-validator"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        }
+      }
+    },
+    "generated_at": {
+      "type": "string",
+      "minLength": 1,
+      "description": "UTC timestamp, or the value of SSIS_VALIDATOR_TIMESTAMP for reproducible reports."
+    },
+    "options": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fail_on",
+        "min_severity",
+        "select_rules",
+        "ignore_rules",
+        "recursive",
+        "path_base"
+      ],
+      "properties": {
+        "fail_on": {
+          "enum": [
+            "error",
+            "warning",
+            "info",
+            "none"
+          ]
+        },
+        "min_severity": {
+          "enum": [
+            "info",
+            "warning",
+            "error"
+          ]
+        },
+        "select_rules": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "pattern": "^SSV[0-9]{3}$"
+          },
+          "uniqueItems": true
+        },
+        "ignore_rules": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^SSV[0-9]{3}$"
+          },
+          "uniqueItems": true
+        },
+        "recursive": {
+          "type": "boolean"
+        },
+        "path_base": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "\".\" when package paths are rendered relative to a base directory; null when paths are as supplied. The host directory is never recorded."
+        }
+      }
+    },
+    "rules_applied": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^SSV[0-9]{3}$"
+      },
+      "uniqueItems": true
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "packages_scanned",
+        "packages_parsed",
+        "packages_failed_to_parse",
+        "packages_with_findings",
+        "findings_total",
+        "errors",
+        "warnings",
+        "infos",
+        "severity_counts",
+        "exit_code",
+        "status"
+      ],
+      "properties": {
+        "packages_scanned": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "packages_parsed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "packages_failed_to_parse": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "packages_with_findings": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "findings_total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "errors": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "warnings": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "infos": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "severity_counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "info",
+            "warning",
+            "error"
+          ],
+          "properties": {
+            "info": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "warning": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "error": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "exit_code": {
+          "enum": [
+            0,
+            1
+          ]
+        },
+        "status": {
+          "enum": [
+            "passed",
+            "failed"
+          ]
+        }
+      }
+    },
+    "packages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "package_name",
+          "status",
+          "stats",
+          "findings"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "package_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "enum": [
+              "parsed",
+              "parse_error"
+            ]
+          },
+          "parse_error": {
+            "type": "string"
+          },
+          "stats": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "executables",
+              "connection_managers",
+              "variables",
+              "parameters",
+              "precedence_constraints",
+              "configurations",
+              "expressions"
+            ],
+            "properties": {
+              "executables": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "connection_managers": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "variables": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "parameters": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "precedence_constraints": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "configurations": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "expressions": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "rule_id",
+                "severity",
+                "category",
+                "title",
+                "message",
+                "location",
+                "remediation"
+              ],
+              "properties": {
+                "rule_id": {
+                  "type": "string",
+                  "pattern": "^SSV[0-9]{3}$"
+                },
+                "severity": {
+                  "enum": [
+                    "info",
+                    "warning",
+                    "error"
+                  ]
+                },
+                "category": {
+                  "enum": [
+                    "structure",
+                    "connections",
+                    "references",
+                    "duplicates",
+                    "configuration",
+                    "security",
+                    "best-practices"
+                  ]
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "message": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "location": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "package",
+                    "object_path"
+                  ],
+                  "properties": {
+                    "package": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "object_path": {
+                      "type": "string"
+                    },
+                    "property": {
+                      "type": "string"
+                    },
+                    "line": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  }
+                },
+                "remediation": {
+                  "type": "string"
+                },
+                "evidence": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
