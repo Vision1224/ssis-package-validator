@@ -4,7 +4,7 @@ Static analysis for SSIS `.dtsx` packages: configuration errors, broken
 references, duplicate identifiers, secret exposure, and actionable warnings —
 before the package reaches a server.
 
-Python 3.9+ · zero runtime dependencies · MIT · 53 rules · 300 tests
+Python 3.9+ · zero runtime dependencies · MIT · 53 rules · 305 tests
 
 An SSIS package is an XML document that describes a workflow: executables,
 connection managers, variables, precedence constraints, and configuration
@@ -70,6 +70,7 @@ ssis-validate packages/ --format json --output report.json
 ssis-validate packages/ --fail-on warning     # stricter gate for release branches
 ssis-validate packages/ --select SSV1*,SSV6*  # only blockers and secrets
 ssis-validate packages/ --ignore 'SSV5*'      # switch off advisory rules
+ssis-validate packages/ --relative-paths      # portable paths in the report
 ssis-validate --list-rules                    # print the catalog
 ```
 
@@ -146,9 +147,10 @@ the test suite:
 }
 ```
 
-Set `SSIS_VALIDATOR_TIMESTAMP` to pin `generated_at` when a report must be
-byte-identical between runs (that is how
-[`evidence/`](evidence/SUMMARY.md) is produced).
+`--relative-paths` renders package paths relative to the working directory, and
+`SSIS_VALIDATOR_TIMESTAMP` pins `generated_at`, so a committed report is
+byte-identical on any machine. That is how [`evidence/`](evidence/SUMMARY.md) is
+produced and checked in CI.
 
 ## Safety
 
@@ -174,7 +176,7 @@ Everything below is reproducible from a clean checkout with the standard
 library plus `pytest`.
 
 ```bash
-python3 -m pytest -q                                   # 300 passed, 1 skipped, 95% coverage
+python3 -m pytest -q                                   # 305 passed, 1 skipped, 95% coverage
 python3 scripts/generate_evidence.py                   # rebuilds evidence/
 python3 scripts/render_rules_doc.py                    # rebuilds docs/RULES.md
 ```
@@ -234,7 +236,7 @@ src/ssis_validator/        package (parser, rules, engine, report, CLI)
   package.py               .dtsx object model and tolerant parser
   redaction.py             secret detection and masking
   rules/                   one module per rule family
-tests/                     300 tests (unit, CLI, schema, golden samples)
+tests/                     305 tests (unit, CLI, schema, golden samples)
 samples/                   14 synthetic packages, one concern each
 schemas/                   JSON Schema for the report
 docs/                      rules, architecture, security, CI, acceptance

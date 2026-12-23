@@ -52,6 +52,20 @@ is deployed.
 The JSON is versioned (`schema_version: "1.0"`), validated by
 `schemas/report.schema.json`, and safe to store as a build artifact.
 
+## Committed reports stay portable
+
+If a report is checked in (as this repository does under `evidence/`), use both
+knobs so CI can regenerate it and diff:
+
+```bash
+SSIS_VALIDATOR_TIMESTAMP=2000-01-01T00:00:00Z ssis-validate packages/ \
+  --format json --relative-paths --output evidence/report.json
+git diff --exit-code -- evidence/report.json
+```
+
+Without `--relative-paths` the report contains absolute paths and every machine
+produces a different file.
+
 ## Thresholds per environment
 
 | Environment | Command | Rationale |

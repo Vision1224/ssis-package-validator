@@ -91,6 +91,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--no-recursive", action="store_true", help="do not descend into subdirectories"
     )
+    parser.add_argument(
+        "--relative-paths",
+        action="store_true",
+        help="report package paths relative to the current directory (stable report diffs)",
+    )
     parser.add_argument("--no-color", action="store_true", help="disable ANSI colour in text output")
     parser.add_argument(
         "--quiet", action="store_true", help="print package results and summary without findings"
@@ -178,6 +183,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 max_depth=args.max_depth,
             ),
             recursive=not args.no_recursive,
+            # "." keeps the recorded base machine-independent: reports stay
+            # diffable wherever the working directory happens to be.
+            path_base="." if args.relative_paths else None,
         )
         report = analyze(list(args.paths), options)
     except ValidatorError as exc:

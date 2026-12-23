@@ -15,7 +15,6 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import platform
 import subprocess
 import sys
 
@@ -69,7 +68,10 @@ def summary_markdown(report, tests_tail: str) -> str:
         "",
         "## Environment",
         "",
-        f"* Python: {platform.python_version()} ({platform.system()} {platform.machine()})",
+        # Deliberately no interpreter/OS line: this file is committed and diffed
+        # by CI on a different machine, so anything host-specific would make the
+        # drift check fail for the wrong reason. Interpreter details live in
+        # pytest.txt, which is regenerated rather than compared.
         "* Runtime dependencies: none (standard library only)",
         f"* Rules in catalog: {len(rule_metadata())}",
         "",
@@ -145,7 +147,10 @@ def main(argv=None) -> int:
 
     os.makedirs(EVIDENCE, exist_ok=True)
     os.environ["SSIS_VALIDATOR_TIMESTAMP"] = PINNED_TIMESTAMP
-    report = analyze([SAMPLES], AnalysisOptions())
+    # Analyse from the repository root with "." as the base so the committed
+    # report carries only relative paths and stays identical on any machine.
+    os.chdir(REPO_ROOT)
+    report = analyze(["samples"], AnalysisOptions(path_base="."))
 
     write("samples-report.json", render_json(report))
     write("samples-report.txt", render_text(report, color=False))

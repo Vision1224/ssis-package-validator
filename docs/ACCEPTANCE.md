@@ -28,7 +28,7 @@ python3 scripts/render_rules_doc.py                    # rebuild docs/RULES.md
 | JSON reports | `src/ssis_validator/report.py`, `schemas/report.schema.json` | `tests/test_report_schema.py`, `evidence/samples-report.json` |
 | Synthetic SSIS packages | `samples/` (14 files) | `tests/test_samples.py` asserts the exact rule set per file |
 | Safe XML parsing | `src/ssis_validator/safe_xml.py` | `tests/test_safe_xml.py` (24 tests incl. XXE, bombs, limits) |
-| Comprehensive tests | `tests/` (300 tests) | `evidence/pytest.txt` |
+| Comprehensive tests | `tests/` (305 tests) | `evidence/pytest.txt` |
 | Working documentation | `README.md`, `docs/` | `tests/test_docs.py` (catalog/link/doc sync) |
 | No execution, no DB, no decryption | by construction; no such code paths | `tests/test_safe_xml.py`, `tests/test_samples.py` (no secret leakage), `docs/SECURITY.md` |
 
@@ -70,7 +70,7 @@ The full text and JSON output of the corpus run is committed as
 | Rejected on purpose (`malformed`, `unsafe_doctype`, `not_a_package`) | 3 |
 | Findings | 60 (32 error, 23 warning, 5 info) |
 | Rules exercised by files | 52 of 53 (`SSV003` needs a limit override) |
-| Test suite | 300 passed, 1 skipped |
+| Test suite | 305 passed, 1 skipped |
 | Coverage (statement + branch, `src/ssis_validator`) | 95% |
 
 ## Manual spot checks
@@ -86,7 +86,10 @@ ssis-validate samples/missing_connection_reference.dtsx | grep SSV106
 # 3. Secrets never reach the report
 ssis-validate samples/ --format json | grep -c 'SuperSecret' || echo "0 leaks"
 
-# 4. Reports are deterministic
+# 4. Reports are portable: no absolute paths, stable timestamps
+ssis-validate samples/ --format json --relative-paths | grep -c '/workspace' || echo "0 absolute paths"
+
+# 5. Reports are deterministic
 SSIS_VALIDATOR_TIMESTAMP=2000-01-01T00:00:00Z ssis-validate samples/ --format json > /tmp/a.json
 SSIS_VALIDATOR_TIMESTAMP=2000-01-01T00:00:00Z ssis-validate samples/ --format json > /tmp/b.json
 diff /tmp/a.json /tmp/b.json && echo identical

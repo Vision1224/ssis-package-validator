@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 from typing import FrozenSet, List, Optional, Sequence
 
@@ -34,6 +34,9 @@ class AnalysisOptions:
     ignore_rules: FrozenSet[str] = frozenset()
     limits: SafeXmlLimits = field(default_factory=SafeXmlLimits)
     recursive: bool = True
+    # When set, package paths in the report are rendered relative to this
+    # directory, which keeps committed or diffed reports machine-independent.
+    path_base: Optional[str] = None
 
     def rule_ids(self) -> List[str]:
         load_builtin_rules()
@@ -48,6 +51,7 @@ class AnalysisOptions:
             "select_rules": sorted(self.select_rules) if self.select_rules is not None else None,
             "ignore_rules": sorted(self.ignore_rules),
             "recursive": self.recursive,
+            "path_base": self.path_base,
         }
 
 
@@ -95,11 +99,37 @@ def _append(discovered: List[str], seen: set, path: str) -> None:
     discovered.append(path)
 
 
+def display_path(path: str, base: Optional[str]) -> str:
+    """Render *path* relative to *base* with forward slashes, for portable reports."""
+
+    if not base:
+        return path
+    try:
+        relative = os.path.relpath(os.path.abspath(path), os.path.abspath(base))
+    except ValueError:  # different drives on Windows
+        return path
+    return relative.replace(os.sep, "/")
+
+
 def _timestamp() -> str:
     override = os.environ.get(TIMESTAMP_ENV)
     if override:
         return override
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _relocate_findings(result: PackageResult, raw_path: str, shown: str) -> PackageResult:
+    """Point findings at the display path so reports stay machine-independent."""
+
+    if not shown or shown == raw_path or not result.findings:
+        return result
+    result.findings = [
+        finding
+        if finding.location.package == shown
+        else replace(finding, location=replace(finding.location, package=shown))
+        for finding in result.findings
+    ]
+    return result
 
 
 def _finding_from_parse_error(path: str, exc: PackageParseError) -> Finding:
@@ -130,17 +160,18 @@ def analyze_file(path: str, options: AnalysisOptions, rule_ids: Optional[set] = 
     """Analyze one package file. Parse failures become findings, never exceptions."""
 
     rule_ids = rule_ids if rule_ids is not None else set(options.rule_ids())
+    shown = display_path(path, options.path_base)
     try:
         package = parse_package_file(path, limits=options.limits)
     except PackageParseError as exc:
-        finding = _finding_from_parse_error(path, exc)
-        result = PackageResult(path=path, package_name=None, status="parse_error", parse_error=exc.message)
+        finding = _finding_from_parse_error(shown, exc)
+        result = PackageResult(path=shown, package_name=None, status="parse_error", parse_error=exc.message)
         if _passes_filter(finding, options, rule_ids):
             result.add(finding)
-        return result
+        return _relocate_findings(result, path, shown)
 
     result = PackageResult(
-        path=path,
+        path=shown,
         package_name=package.name,
         status="parsed",
         stats=package.stats,
@@ -152,7 +183,7 @@ def analyze_file(path: str, options: AnalysisOptions, rule_ids: Optional[set] = 
         for finding in rule.check(package):
             if _passes_filter(finding, options, rule_ids):
                 result.add(finding)
-    return result
+    return _relocate_findings(result, path, shown)
 
 
 def analyze(paths: Sequence[str], options: Optional[AnalysisOptions] = None) -> Report:

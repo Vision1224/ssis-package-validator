@@ -7,7 +7,6 @@ records the digests, which is what makes the numbers below reviewable.
 
 ## Environment
 
-* Python: 3.13.15 (Linux x86_64)
 * Runtime dependencies: none (standard library only)
 * Rules in catalog: 53
 
@@ -57,5 +56,5 @@ happened to print.
 ## Test suite
 
 ```
-300 passed, 1 skipped in <elapsed>
+305 passed, 1 skipped in <elapsed>
 ```

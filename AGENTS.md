@@ -12,7 +12,7 @@ decryption, no writes to input files*. Do not add features that break it.
 ## Commands
 
 ```bash
-python3 -m pytest -q                                   # full suite (300 tests)
+python3 -m pytest -q                                   # full suite (305 tests)
 python3 -m pytest -q --cov=ssis_validator --cov-report=term
 python3 -m ruff check src tests scripts                # lint
 python3 scripts/render_rules_doc.py                    # regenerate docs/RULES.md

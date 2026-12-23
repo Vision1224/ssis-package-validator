@@ -216,3 +216,32 @@ def test_report_file_matches_stdout_json(tmp_path, capsys, monkeypatch):
     main([path, "--format", "json"])
     from_stdout = capsys.readouterr().out
     assert json.loads(from_file) == json.loads(from_stdout)
+
+
+def test_relative_paths_flag_keeps_reports_portable(tmp_path, monkeypatch, capsys):
+    from ssis_validator.cli import main
+    from support import make_package
+
+    package_dir = tmp_path / "pkgs"
+    package_dir.mkdir()
+    (package_dir / "clean.dtsx").write_text(make_package(), encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+    code = main(["pkgs", "--format", "json", "--relative-paths"])
+    payload = json.loads(capsys.readouterr().out)
+    assert code == 0
+    assert payload["packages"][0]["path"] == "pkgs/clean.dtsx"
+    assert payload["options"]["path_base"] == "."
+    assert str(tmp_path) not in capsys.readouterr().out
+
+
+def test_absolute_paths_are_the_default(tmp_path, capsys):
+    from ssis_validator.cli import main
+    from support import make_package
+
+    target = tmp_path / "clean.dtsx"
+    target.write_text(make_package(), encoding="utf-8")
+    code = main([str(target), "--format", "json"])
+    payload = json.loads(capsys.readouterr().out)
+    assert code == 0
+    assert payload["packages"][0]["path"] == str(target)
+    assert payload["options"]["path_base"] is None

@@ -236,3 +236,43 @@ def test_rule_catalog_rendering():
     assert "SSV001" in text
     assert "SSV601" in text
     assert "[security]" in text
+
+
+def test_relative_paths_make_reports_machine_independent(tmp_path):
+    package_dir = tmp_path / "pkgs"
+    package_dir.mkdir()
+    write(package_dir, "a.dtsx", make_package())
+    report = analyze([str(package_dir)], AnalysisOptions(path_base=str(tmp_path)))
+    assert [item.path for item in report.packages] == ["pkgs/a.dtsx"]
+    assert report.packages[0].status == "parsed"
+    payload = json.loads(json.dumps(report.to_dict()))
+    assert payload["options"]["path_base"] == str(tmp_path)
+    assert str(tmp_path) not in json.dumps(payload["packages"])
+
+
+def test_same_corpus_moved_between_directories_reports_identically(tmp_path, monkeypatch):
+    first = tmp_path / "one"
+    second = tmp_path / "deeper" / "two"
+    first.mkdir()
+    second.mkdir(parents=True)
+    for directory in (first, second):
+        payload = make_package(executables=[task("Bad", connection="CM_Ghost")])
+        write(directory, "a.dtsx", payload)
+    monkeypatch.setenv("SSIS_VALIDATOR_TIMESTAMP", "2000-01-01T00:00:00Z")
+
+    def packages_of(directory):
+        report = analyze([str(directory)], AnalysisOptions(path_base=str(directory)))
+        assert str(directory) not in json.dumps(report.to_dict()["packages"])
+        return report.to_dict()["packages"]
+
+    # Same relative layout under two different absolute roots: the package
+    # results, findings included, must be byte-identical.
+    assert packages_of(first) == packages_of(second)
+
+
+def test_display_path_handles_missing_base_and_odd_input():
+    from ssis_validator.engine import display_path
+
+    assert display_path("/a/b/c.dtsx", None) == "/a/b/c.dtsx"
+    assert display_path("/a/b/c.dtsx", "") == "/a/b/c.dtsx"
+    assert display_path("/a/b/c.dtsx", "/a") == "b/c.dtsx"

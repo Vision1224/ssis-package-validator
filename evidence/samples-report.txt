@@ -1,7 +1,7 @@
 ssis-package-validator 1.0.0
 scanned 14 package(s) (11 parsed, 3 failed)
 
-FAIL /workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/best_practices.dtsx  (Best_Practice_Warnings)  [1 info, 6 warning]
+FAIL samples/best_practices.dtsx  (Best_Practice_Warnings)  [1 info, 6 warning]
   WARNING SSV501  Task has no description
           task 'No Description' has no description
           at Best_Practice_Warnings\No Description line 13
@@ -38,7 +38,7 @@ FAIL /workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/best_practices.
           evidence: Description absent
           fix: Add a package description describing its purpose and schedule.
 
-FAIL /workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/broken_references.dtsx  (Broken_References)  [1 info, 2 warning, 7 error]
+FAIL samples/broken_references.dtsx  (Broken_References)  [1 info, 2 warning, 7 error]
   ERROR   SSV201  Expression references an undefined variable or parameter
           expression references unknown system variable 'System::NotARealSystemVariable'
           at Broken_References\Load line 31
@@ -90,7 +90,7 @@ FAIL /workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/broken_referenc
           evidence: $Project::ProjectParam
           fix: Confirm the project parameter exists in the SSIS project (or its .params file) before deployment.
 
-FAIL /workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/configuration_errors.dtsx  (Configuration_Errors)  [1 info, 3 warning, 7 error]
+FAIL samples/configuration_errors.dtsx  (Configuration_Errors)  [1 info, 3 warning, 7 error]
   ERROR   SSV401  Package configuration targets a missing object
           configuration 'MissingVariableConfig' targets missing variable 'User::MissingVar'
           at Configuration_Errors line 27
@@ -147,7 +147,7 @@ FAIL /workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/configuration_e
           evidence: \Package\Sequence\Properties[Disabled]
           fix: Use the standard \Package.<Object>[<name>].Properties[<property>] form.
 
-FAIL /workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/duplicate_identifiers.dtsx  (Duplicate_Identifiers)  [1 warning, 4 error]
+FAIL samples/duplicate_identifiers.dtsx  (Duplicate_Identifiers)  [1 warning, 4 error]
   ERROR   SSV301  Duplicate executable identifier
           executable DTSID {bbbbbbbb-0000-0000-0000-000000000030} is shared by 'Duplicate_Identifiers\Step A' and 'Duplicate_Identifiers\Step A'
           at Duplicate_Identifiers\Step A line 38
@@ -174,28 +174,28 @@ FAIL /workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/duplicate_ident
           evidence: STEP B, Step B
           fix: Rename one task so the names differ by more than letter case.
 
-FAIL /workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/empty_package.dtsx  (Empty_Package)  [1 warning]
+FAIL samples/empty_package.dtsx  (Empty_Package)  [1 warning]
   WARNING SSV007  Package contains no tasks
           package contains no task executables
           at Empty_Package
           evidence: 0 task executables
           fix: Add the intended control flow tasks or remove the unused package.
 
-FAIL /workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/invalid_protection.dtsx  (Invalid_Protection)  [1 error]
+FAIL samples/invalid_protection.dtsx  (Invalid_Protection)  [1 error]
   ERROR   SSV406  Package protection level is invalid
           ProtectionLevel '9' is not a documented value
           at Invalid_Protection
           evidence: 9
           fix: Set ProtectionLevel to a documented value (0-5).
 
-FAIL /workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/malformed.dtsx  [1 error]
+FAIL samples/malformed.dtsx  [1 error]
   ERROR   SSV001  Package file is not well-formed XML
           XML is not well-formed: mismatched tag
           at (package root) line 4
           evidence: reason=malformed_xml; line=4
           fix: Re-save the package from the designer or restore it from source control.
 
-FAIL /workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/missing_connection_reference.dtsx  (Missing_Connection_Reference)  [6 warning, 3 error]
+FAIL samples/missing_connection_reference.dtsx  (Missing_Connection_Reference)  [6 warning, 3 error]
   ERROR   SSV101  Duplicate connection manager name
           connection manager 'CM_Source' is defined more than once in the same scope
           at Missing_Connection_Reference line 19
@@ -242,14 +242,14 @@ FAIL /workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/missing_connect
           evidence: not-a-guid
           fix: Recreate the connection manager in the designer so it receives a new DTSID.
 
-FAIL /workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/not_a_package.dtsx  [1 error]
+FAIL samples/not_a_package.dtsx  [1 error]
   ERROR   SSV004  File is not an SSIS package
           root element <Project> is not a DTS:Executable package
           at (package root) line 2
           evidence: reason=not_a_package; line=2
           fix: Point the validator at the .dtsx packages inside the SSIS project.
 
-FAIL /workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/security_issues.dtsx  (Security_Issues)  [1 info, 2 warning, 2 error]
+FAIL samples/security_issues.dtsx  (Security_Issues)  [1 info, 2 warning, 2 error]
   ERROR   SSV601  Connection string contains a plaintext secret
           connection manager 'CM_LegacySql' stores 1 secret value(s) in plaintext
           at Security_Issues line 15
@@ -276,7 +276,7 @@ FAIL /workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/security_issues
           evidence: Data Source=sql01;Initial Catalog=Sales;Provider=SQLNCLI11.1;User ID=etl_runner;Password=***
           fix: Prefer Integrated Security=SSPI where possible; otherwise supply the credential from a secure configuration.
 
-FAIL /workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/structural_issues.dtsx  (Package)  [1 info, 1 warning, 5 error]
+FAIL samples/structural_issues.dtsx  (Package)  [1 info, 1 warning, 5 error]
   ERROR   SSV005  Package executable type is missing or not Microsoft.Package
           package root declares ExecutableType 'Microsoft.Pipeline' instead of 'Microsoft.Package'
           at Package
@@ -313,20 +313,20 @@ FAIL /workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/structural_issu
           evidence: Vendor.SpecialTask
           fix: Confirm the referenced custom task or third-party component is installed on every server that will run the package.
 
-FAIL /workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/unsafe_doctype.dtsx  [1 error]
+FAIL samples/unsafe_doctype.dtsx  [1 error]
   ERROR   SSV002  Unsafe XML construct rejected
           DOCTYPE declarations are not allowed in SSIS packages (they enable external entity and entity-expansion attacks)
           at (package root) line 2
           evidence: reason=doctype_forbidden; line=2
           fix: Do not open the file in any tool until its provenance is confirmed; regenerate the package from a trusted source.
 
-FAIL /workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/userkey_protection.dtsx  (UserKey_Protection)  [1 warning]
+FAIL samples/userkey_protection.dtsx  (UserKey_Protection)  [1 warning]
   WARNING SSV405  Protection level is tied to the current user profile
           protection level 'EncryptAllWithUserKey' encrypts with the current user key and will not open under another account
           at UserKey_Protection
           evidence: ProtectionLevel=4
           fix: Use EncryptSensitiveWithPassword or a project-level protection level that fits automated deployment.
 
-OK   /workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/valid_package.dtsx  (Reference_Valid_Package)
+OK   samples/valid_package.dtsx  (Reference_Valid_Package)
 
 FAILED: 32 error(s), 23 warning(s), 5 info(s) — exit 1

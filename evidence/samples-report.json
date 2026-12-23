@@ -10,7 +10,8 @@
     "min_severity": "info",
     "select_rules": null,
     "ignore_rules": [],
-    "recursive": true
+    "recursive": true,
+    "path_base": "."
   },
   "rules_applied": [
     "SSV001",
@@ -86,7 +87,7 @@
   },
   "packages": [
     {
-      "path": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/best_practices.dtsx",
+      "path": "samples/best_practices.dtsx",
       "package_name": "Best_Practice_Warnings",
       "status": "parsed",
       "stats": {
@@ -106,7 +107,7 @@
           "title": "Task has no description",
           "message": "task 'No Description' has no description",
           "location": {
-            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/best_practices.dtsx",
+            "package": "samples/best_practices.dtsx",
             "object_path": "Best_Practice_Warnings\\No Description",
             "property": "Description",
             "line": 13
@@ -121,7 +122,7 @@
           "title": "Task is disabled",
           "message": "task 'Disabled Step' is disabled",
           "location": {
-            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/best_practices.dtsx",
+            "package": "samples/best_practices.dtsx",
             "object_path": "Best_Practice_Warnings\\Disabled Step",
             "property": "Disabled",
             "line": 17
@@ -136,7 +137,7 @@
           "title": "Package logging is not enabled",
           "message": "package has no logging options enabled",
           "location": {
-            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/best_practices.dtsx",
+            "package": "samples/best_practices.dtsx",
             "object_path": "Best_Practice_Warnings",
             "property": "LoggingMode"
           },
@@ -150,7 +151,7 @@
           "title": "Task has no failure path",
           "message": "task 'Empty Flow' has no failure path and does not fail the package",
           "location": {
-            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/best_practices.dtsx",
+            "package": "samples/best_practices.dtsx",
             "object_path": "Best_Practice_Warnings\\Empty Flow",
             "property": "FailPackageOnFailure",
             "line": 23
@@ -165,7 +166,7 @@
           "title": "Data Flow task has no components",
           "message": "data flow task 'Empty Flow' contains no pipeline components",
           "location": {
-            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/best_practices.dtsx",
+            "package": "samples/best_practices.dtsx",
             "object_path": "Best_Practice_Warnings\\Empty Flow",
             "line": 23
           },
@@ -179,7 +180,7 @@
           "title": "Package defines no event handlers",
           "message": "package contains tasks but no event handlers (for example OnError)",
           "location": {
-            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/best_practices.dtsx",
+            "package": "samples/best_practices.dtsx",
             "object_path": "Best_Practice_Warnings"
           },
           "remediation": "Add an OnError handler (or OnTaskFailed) that logs and notifies.",
@@ -192,7 +193,7 @@
           "title": "Package has no description",
           "message": "package has no description",
           "location": {
-            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/best_practices.dtsx",
+            "package": "samples/best_practices.dtsx",
             "object_path": "Best_Practice_Warnings",
             "property": "Description"
           },
@@ -202,7 +203,7 @@
       ]
     },
     {
-      "path": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/broken_references.dtsx",
+      "path": "samples/broken_references.dtsx",
       "package_name": "Broken_References",
       "status": "parsed",
       "stats": {
@@ -222,7 +223,7 @@
           "title": "Expression references an undefined variable or parameter",
           "message": "expression references unknown system variable 'System::NotARealSystemVariable'",
           "location": {
-            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/broken_references.dtsx",
+            "package": "samples/broken_references.dtsx",
             "object_path": "Broken_References\\Load",
             "property": "Description",
             "line": 31
@@ -237,7 +238,7 @@
           "title": "Expression references an undefined variable or parameter",
           "message": "expression references variable 'User::MissingVar' which is not defined in scope",
           "location": {
-            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/broken_references.dtsx",
+            "package": "samples/broken_references.dtsx",
             "object_path": "Broken_References\\Load",
             "property": "SqlStatementSource",
             "line": 31
@@ -252,7 +253,7 @@
           "title": "Expression references an undefined variable or parameter",
           "message": "expression references package parameter '$$Package::MissingParam' which is not declared",
           "location": {
-            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/broken_references.dtsx",
+            "package": "samples/broken_references.dtsx",
             "object_path": "Broken_References\\Load",
             "property": "Timeout",
             "line": 31
@@ -267,7 +268,7 @@
           "title": "Precedence constraint points at a missing executable",
           "message": "precedence constraint references unknown executable (to 'Broken_References\\Ghost Task')",
           "location": {
-            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/broken_references.dtsx",
+            "package": "samples/broken_references.dtsx",
             "object_path": "Broken_References",
             "line": 71
           },
@@ -281,7 +282,7 @@
           "title": "Precedence constraint has no usable condition",
           "message": "precedence constraint has neither a value nor an expression",
           "location": {
-            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/broken_references.dtsx",
+            "package": "samples/broken_references.dtsx",
             "object_path": "Broken_References",
             "line": 83
           },
@@ -295,7 +296,7 @@
           "title": "Precedence constraint links a task to itself",
           "message": "precedence constraint links 'Broken_References\\Load' to itself",
           "location": {
-            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/broken_references.dtsx",
+            "package": "samples/broken_references.dtsx",
             "object_path": "Broken_References",
             "line": 85
           },
@@ -309,7 +310,7 @@
           "title": "Precedence constraints form a cycle",
           "message": "control flow cycle: Broken_References\\Loop A -> Broken_References\\Loop B -> Broken_References\\Loop A",
           "location": {
-            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/broken_references.dtsx",
+            "package": "samples/broken_references.dtsx",
             "object_path": "Broken_References\\Loop A"
           },
           "remediation": "Break the cycle by removing the constraint that closes the loop.",
@@ -322,7 +323,7 @@
           "title": "Variable is declared but never used",
           "message": "variable 'User::Orphan' is never referenced",
           "location": {
-            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/broken_references.dtsx",
+            "package": "samples/broken_references.dtsx",
             "object_path": "Broken_References",
             "property": "ObjectName",
             "line": 25
@@ -337,7 +338,7 @@
           "title": "Top-level task is not connected to the control flow",
           "message": "task 'Lonely' has no incoming or outgoing precedence constraint",
           "location": {
-            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/broken_references.dtsx",
+            "package": "samples/broken_references.dtsx",
             "object_path": "Broken_References\\Lonely",
             "line": 59
           },
@@ -351,7 +352,7 @@
           "title": "Project parameter reference cannot be verified from the package",
           "message": "project parameter '$Project::ProjectParam' is declared outside the package and was not verified",
           "location": {
-            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/broken_references.dtsx",
+            "package": "samples/broken_references.dtsx",
             "object_path": "Broken_References\\Load",
             "property": "DelayValidation",
             "line": 31
@@ -362,7 +363,7 @@
       ]
     },
     {
-      "path": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/configuration_errors.dtsx",
+      "path": "samples/configuration_errors.dtsx",
       "package_name": "Configuration_Errors",
       "status": "parsed",
       "stats": {
@@ -382,7 +383,7 @@
           "title": "Package configuration targets a missing object",
           "message": "configuration 'MissingVariableConfig' targets missing variable 'User::MissingVar'",
           "location": {
-            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/configuration_errors.dtsx",
+            "package": "samples/configuration_errors.dtsx",
             "object_path": "Configuration_Errors",
             "property": "PropertyPath",
             "line": 27
@@ -397,7 +398,7 @@
           "title": "Package configuration targets a missing object",
           "message": "configuration 'MissingConnectionConfig' targets missing connection manager 'CM_Ghost'",
           "location": {
-            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/configuration_errors.dtsx",
+            "package": "samples/configuration_errors.dtsx",
             "object_path": "Configuration_Errors",
             "property": "PropertyPath",
             "line": 33
@@ -412,7 +413,7 @@
           "title": "Package configuration targets a missing object",
           "message": "configuration 'MissingExecutableConfig' targets missing executable 'Ghost Task'",
           "location": {
-            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/configuration_errors.dtsx",
+            "package": "samples/configuration_errors.dtsx",
             "object_path": "Configuration_Errors",
             "property": "PropertyPath",
             "line": 36
@@ -427,7 +428,7 @@
           "title": "Package configuration targets an unknown property",
           "message": "configuration 'BadPropertyConfig' targets unknown variable property 'Bogus'",
           "location": {
-            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/configuration_errors.dtsx",
+            "package": "samples/configuration_errors.dtsx",
             "object_path": "Configuration_Errors",
             "property": "PropertyPath",
             "line": 30
@@ -442,7 +443,7 @@
           "title": "Package configuration targets an unknown property",
           "message": "configuration 'SecretConfig' targets unknown variable property 'Password'",
           "location": {
-            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/configuration_errors.dtsx",
+            "package": "samples/configuration_errors.dtsx",
             "object_path": "Configuration_Errors",
             "property": "PropertyPath",
             "line": 45
@@ -457,7 +458,7 @@
           "title": "Protection level requires a password that is not set",
           "message": "protection level 'EncryptSensitiveWithPassword' requires a package password, but PackagePassword is not set",
           "location": {
-            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/configuration_errors.dtsx",
+            "package": "samples/configuration_errors.dtsx",
             "object_path": "Configuration_Errors",
             "property": "ProtectionLevel"
           },
@@ -471,7 +472,7 @@
           "title": "Configuration writes a secret into a plaintext source",
           "message": "configuration 'SecretConfig' writes secret property 'Password' into a plaintext source",
           "location": {
-            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/configuration_errors.dtsx",
+            "package": "samples/configuration_errors.dtsx",
             "object_path": "Configuration_Errors",
             "line": 45
           },
@@ -485,7 +486,7 @@
           "title": "Package configuration entry is empty",
           "message": "configuration 'TableConfig' is incomplete: configuration source is empty",
           "location": {
-            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/configuration_errors.dtsx",
+            "package": "samples/configuration_errors.dtsx",
             "object_path": "Configuration_Errors",
             "line": 39
           },
@@ -499,7 +500,7 @@
           "title": "Configuration filter is required but missing",
           "message": "package uses parent-package/table configurations but declares no ConfigurationFilter",
           "location": {
-            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/configuration_errors.dtsx",
+            "package": "samples/configuration_errors.dtsx",
             "object_path": "Configuration_Errors",
             "property": "ConfigurationFilter"
           },
@@ -513,7 +514,7 @@
           "title": "Unknown package configuration type",
           "message": "configuration 'UnknownTypeConfig' uses unknown ConfigurationType '9'",
           "location": {
-            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/configuration_errors.dtsx",
+            "package": "samples/configuration_errors.dtsx",
             "object_path": "Configuration_Errors",
             "line": 42
           },
@@ -527,7 +528,7 @@
           "title": "Package configuration property path format is not supported",
           "message": "configuration 'WeirdPathConfig' uses an unrecognised property path",
           "location": {
-            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/configuration_errors.dtsx",
+            "package": "samples/configuration_errors.dtsx",
             "object_path": "Configuration_Errors",
             "line": 48
           },
@@ -537,7 +538,7 @@
       ]
     },
     {
-      "path": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/duplicate_identifiers.dtsx",
+      "path": "samples/duplicate_identifiers.dtsx",
       "package_name": "Duplicate_Identifiers",
       "status": "parsed",
       "stats": {
@@ -557,7 +558,7 @@
           "title": "Duplicate executable identifier",
           "message": "executable DTSID {bbbbbbbb-0000-0000-0000-000000000030} is shared by 'Duplicate_Identifiers\\Step A' and 'Duplicate_Identifiers\\Step A'",
           "location": {
-            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/duplicate_identifiers.dtsx",
+            "package": "samples/duplicate_identifiers.dtsx",
             "object_path": "Duplicate_Identifiers\\Step A",
             "property": "DTSID",
             "line": 38
@@ -572,7 +573,7 @@
           "title": "Duplicate task name in the same container",
           "message": "task name 'Step A' is used twice under 'Duplicate_Identifiers'",
           "location": {
-            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/duplicate_identifiers.dtsx",
+            "package": "samples/duplicate_identifiers.dtsx",
             "object_path": "Duplicate_Identifiers\\Step A",
             "property": "ObjectName",
             "line": 38
@@ -587,7 +588,7 @@
           "title": "Duplicate variable in the same scope",
           "message": "variable 'User::BatchId' is declared more than once in scope 'Duplicate_Identifiers'",
           "location": {
-            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/duplicate_identifiers.dtsx",
+            "package": "samples/duplicate_identifiers.dtsx",
             "object_path": "Duplicate_Identifiers",
             "property": "ObjectName",
             "line": 25
@@ -602,7 +603,7 @@
           "title": "Duplicate precedence constraint identifier",
           "message": "precedence constraint DTSID {bbbbbbbb-0000-0000-0000-000000000040} is duplicated in 'Duplicate_Identifiers'",
           "location": {
-            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/duplicate_identifiers.dtsx",
+            "package": "samples/duplicate_identifiers.dtsx",
             "object_path": "Duplicate_Identifiers",
             "property": "DTSID",
             "line": 68
@@ -617,7 +618,7 @@
           "title": "Sibling task names differ only by letter case",
           "message": "sibling task names differ only by case: STEP B, Step B",
           "location": {
-            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/duplicate_identifiers.dtsx",
+            "package": "samples/duplicate_identifiers.dtsx",
             "object_path": "Duplicate_Identifiers\\Step B"
           },
           "remediation": "Rename one task so the names differ by more than letter case.",
@@ -626,7 +627,7 @@
       ]
     },
     {
-      "path": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/empty_package.dtsx",
+      "path": "samples/empty_package.dtsx",
       "package_name": "Empty_Package",
       "status": "parsed",
       "stats": {
@@ -646,7 +647,7 @@
           "title": "Package contains no tasks",
           "message": "package contains no task executables",
           "location": {
-            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/empty_package.dtsx",
+            "package": "samples/empty_package.dtsx",
             "object_path": "Empty_Package"
           },
           "remediation": "Add the intended control flow tasks or remove the unused package.",
@@ -655,7 +656,7 @@
       ]
     },
     {
-      "path": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/invalid_protection.dtsx",
+      "path": "samples/invalid_protection.dtsx",
       "package_name": "Invalid_Protection",
       "status": "parsed",
       "stats": {
@@ -675,7 +676,7 @@
           "title": "Package protection level is invalid",
           "message": "ProtectionLevel '9' is not a documented value",
           "location": {
-            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/invalid_protection.dtsx",
+            "package": "samples/invalid_protection.dtsx",
             "object_path": "Invalid_Protection",
             "property": "ProtectionLevel"
           },
@@ -685,7 +686,7 @@
       ]
     },
     {
-      "path": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/malformed.dtsx",
+      "path": "samples/malformed.dtsx",
       "package_name": null,
       "status": "parse_error",
       "stats": {
@@ -705,7 +706,7 @@
           "title": "Package file is not well-formed XML",
           "message": "XML is not well-formed: mismatched tag",
           "location": {
-            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/malformed.dtsx",
+            "package": "samples/malformed.dtsx",
             "object_path": "",
             "line": 4
           },
@@ -716,7 +717,7 @@
       "parse_error": "XML is not well-formed: mismatched tag"
     },
     {
-      "path": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/missing_connection_reference.dtsx",
+      "path": "samples/missing_connection_reference.dtsx",
       "package_name": "Missing_Connection_Reference",
       "status": "parsed",
       "stats": {
@@ -736,7 +737,7 @@
           "title": "Duplicate connection manager name",
           "message": "connection manager 'CM_Source' is defined more than once in the same scope",
           "location": {
-            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/missing_connection_reference.dtsx",
+            "package": "samples/missing_connection_reference.dtsx",
             "object_path": "Missing_Connection_Reference",
             "property": "ObjectName",
             "line": 19
@@ -751,7 +752,7 @@
           "title": "Connection manager has no connection string",
           "message": "connection manager 'CM_Broken' has no connection string",
           "location": {
-            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/missing_connection_reference.dtsx",
+            "package": "samples/missing_connection_reference.dtsx",
             "object_path": "Missing_Connection_Reference",
             "property": "ConnectionString",
             "line": 27
@@ -766,7 +767,7 @@
           "title": "Reference to a missing connection manager",
           "message": "task references connection manager 'CM_Missing' which is not defined",
           "location": {
-            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/missing_connection_reference.dtsx",
+            "package": "samples/missing_connection_reference.dtsx",
             "object_path": "Missing_Connection_Reference\\Archive",
             "property": "Connection",
             "line": 43
@@ -781,7 +782,7 @@
           "title": "Connection manager is never used",
           "message": "connection manager 'CM_Source' is not referenced by any task or configuration",
           "location": {
-            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/missing_connection_reference.dtsx",
+            "package": "samples/missing_connection_reference.dtsx",
             "object_path": "Missing_Connection_Reference",
             "property": "ObjectName",
             "line": 19
@@ -796,7 +797,7 @@
           "title": "Connection manager is never used",
           "message": "connection manager 'CM_Unused' is not referenced by any task or configuration",
           "location": {
-            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/missing_connection_reference.dtsx",
+            "package": "samples/missing_connection_reference.dtsx",
             "object_path": "Missing_Connection_Reference",
             "property": "ObjectName",
             "line": 23
@@ -811,7 +812,7 @@
           "title": "Connection manager is never used",
           "message": "connection manager 'CM_Broken' is not referenced by any task or configuration",
           "location": {
-            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/missing_connection_reference.dtsx",
+            "package": "samples/missing_connection_reference.dtsx",
             "object_path": "Missing_Connection_Reference",
             "property": "ObjectName",
             "line": 27
@@ -826,7 +827,7 @@
           "title": "Connection manager is never used",
           "message": "connection manager 'CM_BadId' is not referenced by any task or configuration",
           "location": {
-            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/missing_connection_reference.dtsx",
+            "package": "samples/missing_connection_reference.dtsx",
             "object_path": "Missing_Connection_Reference",
             "property": "ObjectName",
             "line": 31
@@ -841,7 +842,7 @@
           "title": "Connection managers share an identical connection string",
           "message": "2 connection managers share the same connection string: CM_BadId, CM_Unused",
           "location": {
-            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/missing_connection_reference.dtsx",
+            "package": "samples/missing_connection_reference.dtsx",
             "object_path": "Missing_Connection_Reference",
             "property": "ConnectionString",
             "line": 23
@@ -856,7 +857,7 @@
           "title": "Connection manager identifier is missing or malformed",
           "message": "connection manager 'CM_BadId' has no valid GUID DTSID",
           "location": {
-            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/missing_connection_reference.dtsx",
+            "package": "samples/missing_connection_reference.dtsx",
             "object_path": "Missing_Connection_Reference",
             "property": "DTSID",
             "line": 31
@@ -867,7 +868,7 @@
       ]
     },
     {
-      "path": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/not_a_package.dtsx",
+      "path": "samples/not_a_package.dtsx",
       "package_name": null,
       "status": "parse_error",
       "stats": {
@@ -887,7 +888,7 @@
           "title": "File is not an SSIS package",
           "message": "root element <Project> is not a DTS:Executable package",
           "location": {
-            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/not_a_package.dtsx",
+            "package": "samples/not_a_package.dtsx",
             "object_path": "",
             "line": 2
           },
@@ -898,7 +899,7 @@
       "parse_error": "root element <Project> is not a DTS:Executable package"
     },
     {
-      "path": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/security_issues.dtsx",
+      "path": "samples/security_issues.dtsx",
       "package_name": "Security_Issues",
       "status": "parsed",
       "stats": {
@@ -918,7 +919,7 @@
           "title": "Connection string contains a plaintext secret",
           "message": "connection manager 'CM_LegacySql' stores 1 secret value(s) in plaintext",
           "location": {
-            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/security_issues.dtsx",
+            "package": "samples/security_issues.dtsx",
             "object_path": "Security_Issues",
             "property": "ConnectionString",
             "line": 15
@@ -933,7 +934,7 @@
           "title": "Secret-valued property is not marked sensitive",
           "message": "property 'Password' on connection manager 'CM_LegacySql' holds a secret but is not marked Sensitive",
           "location": {
-            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/security_issues.dtsx",
+            "package": "samples/security_issues.dtsx",
             "object_path": "Security_Issues",
             "property": "Password",
             "line": 15
@@ -948,7 +949,7 @@
           "title": "Connection strings contain secrets that will not be saved",
           "message": "connection manager 'CM_LegacySql' has secret values that DontSaveSensitive will strip",
           "location": {
-            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/security_issues.dtsx",
+            "package": "samples/security_issues.dtsx",
             "object_path": "Security_Issues",
             "property": "ConnectionString",
             "line": 15
@@ -963,7 +964,7 @@
           "title": "SQL command embeds a credential literal",
           "message": "command property 'SqlStatementSource' embeds a credential literal",
           "location": {
-            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/security_issues.dtsx",
+            "package": "samples/security_issues.dtsx",
             "object_path": "Security_Issues\\Load Sales",
             "property": "SqlStatementSource",
             "line": 27
@@ -978,7 +979,7 @@
           "title": "Connection string uses SQL authentication",
           "message": "connection manager 'CM_LegacySql' authenticates with a SQL user id",
           "location": {
-            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/security_issues.dtsx",
+            "package": "samples/security_issues.dtsx",
             "object_path": "Security_Issues",
             "property": "ConnectionString",
             "line": 15
@@ -989,7 +990,7 @@
       ]
     },
     {
-      "path": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/structural_issues.dtsx",
+      "path": "samples/structural_issues.dtsx",
       "package_name": "Package",
       "status": "parsed",
       "stats": {
@@ -1009,7 +1010,7 @@
           "title": "Package executable type is missing or not Microsoft.Package",
           "message": "package root declares ExecutableType 'Microsoft.Pipeline' instead of 'Microsoft.Package'",
           "location": {
-            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/structural_issues.dtsx",
+            "package": "samples/structural_issues.dtsx",
             "object_path": "Package"
           },
           "remediation": "Open the file in Visual Studio/BIDS and save it as an SSIS package, or validate the correct file from the SSIS project.",
@@ -1022,7 +1023,7 @@
           "title": "Package has no ObjectName",
           "message": "package has no ObjectName attribute or ObjectName property",
           "location": {
-            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/structural_issues.dtsx",
+            "package": "samples/structural_issues.dtsx",
             "object_path": "Package"
           },
           "remediation": "Set the package Name property before deployment.",
@@ -1035,7 +1036,7 @@
           "title": "Duplicate connection manager identifier",
           "message": "connection manager DTSID {12121212-0000-0000-0000-000000000010} is used by 'CM_NoProvider' and 'CM_DuplicateId'",
           "location": {
-            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/structural_issues.dtsx",
+            "package": "samples/structural_issues.dtsx",
             "object_path": "Package",
             "property": "DTSID",
             "line": 14
@@ -1050,7 +1051,7 @@
           "title": "Connection manager definition is incomplete",
           "message": "connection manager is missing CreationName",
           "location": {
-            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/structural_issues.dtsx",
+            "package": "samples/structural_issues.dtsx",
             "object_path": "Package",
             "line": 10
           },
@@ -1064,7 +1065,7 @@
           "title": "Task has no executable identifier",
           "message": "task 'Package\\Task Without Id' has no DTSID",
           "location": {
-            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/structural_issues.dtsx",
+            "package": "samples/structural_issues.dtsx",
             "object_path": "Package\\Task Without Id",
             "property": "DTSID",
             "line": 25
@@ -1079,7 +1080,7 @@
           "title": "Package version metadata is missing or malformed",
           "message": "package declares no version metadata",
           "location": {
-            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/structural_issues.dtsx",
+            "package": "samples/structural_issues.dtsx",
             "object_path": "Package"
           },
           "remediation": "Let the designer populate the version properties and increment VersionBuild on release.",
@@ -1092,7 +1093,7 @@
           "title": "Unrecognised task type",
           "message": "task 'Third Party Task' uses unrecognised type 'Vendor.SpecialTask'",
           "location": {
-            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/structural_issues.dtsx",
+            "package": "samples/structural_issues.dtsx",
             "object_path": "Package\\Third Party Task",
             "line": 20
           },
@@ -1102,7 +1103,7 @@
       ]
     },
     {
-      "path": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/unsafe_doctype.dtsx",
+      "path": "samples/unsafe_doctype.dtsx",
       "package_name": null,
       "status": "parse_error",
       "stats": {
@@ -1122,7 +1123,7 @@
           "title": "Unsafe XML construct rejected",
           "message": "DOCTYPE declarations are not allowed in SSIS packages (they enable external entity and entity-expansion attacks)",
           "location": {
-            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/unsafe_doctype.dtsx",
+            "package": "samples/unsafe_doctype.dtsx",
             "object_path": "",
             "line": 2
           },
@@ -1133,7 +1134,7 @@
       "parse_error": "DOCTYPE declarations are not allowed in SSIS packages (they enable external entity and entity-expansion attacks)"
     },
     {
-      "path": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/userkey_protection.dtsx",
+      "path": "samples/userkey_protection.dtsx",
       "package_name": "UserKey_Protection",
       "status": "parsed",
       "stats": {
@@ -1153,7 +1154,7 @@
           "title": "Protection level is tied to the current user profile",
           "message": "protection level 'EncryptAllWithUserKey' encrypts with the current user key and will not open under another account",
           "location": {
-            "package": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/userkey_protection.dtsx",
+            "package": "samples/userkey_protection.dtsx",
             "object_path": "UserKey_Protection",
             "property": "ProtectionLevel"
           },
@@ -1163,7 +1164,7 @@
       ]
     },
     {
-      "path": "/workspace/project/865c9a353b0c48ff929f1b337f3c99e3/samples/valid_package.dtsx",
+      "path": "samples/valid_package.dtsx",
       "package_name": "Reference_Valid_Package",
       "status": "parsed",
       "stats": {
