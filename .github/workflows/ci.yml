@@ -130,10 +130,17 @@ jobs:
           PY
       - name: Reports are reproducible
         run: |
+          set +e
           SSIS_VALIDATOR_TIMESTAMP=2000-01-01T00:00:00Z ssis-validate samples/ \
             --format json --relative-paths --output /tmp/report-a.json
+          first=$?
           SSIS_VALIDATOR_TIMESTAMP=2000-01-01T00:00:00Z ssis-validate samples/ \
             --format json --relative-paths --output /tmp/report-b.json
+          second=$?
+          set -e
+          echo "corpus exit codes: $first, $second"
+          test "$first" -eq 1
+          test "$second" -eq 1
           cmp /tmp/report-a.json /tmp/report-b.json
           echo "two pinned runs are byte-identical"
       - name: Reports are privacy-safe
