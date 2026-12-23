@@ -246,7 +246,8 @@ def test_relative_paths_make_reports_machine_independent(tmp_path):
     assert [item.path for item in report.packages] == ["pkgs/a.dtsx"]
     assert report.packages[0].status == "parsed"
     payload = json.loads(json.dumps(report.to_dict()))
-    assert payload["options"]["path_base"] == str(tmp_path)
+    # The base is recorded symbolically so the report never leaks the host path.
+    assert payload["options"]["path_base"] == "."
     assert str(tmp_path) not in json.dumps(payload["packages"])
 
 

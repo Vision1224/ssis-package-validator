@@ -13,3 +13,5 @@ htmlcov/
 .mypy_cache/
 .env
 *.log
+release-evidence.json
+release-verification*.json

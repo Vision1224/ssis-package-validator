@@ -12,13 +12,19 @@ decryption, no writes to input files*. Do not add features that break it.
 ## Commands
 
 ```bash
-python3 -m pytest -q                                   # full suite (305 tests)
+python3 -m pytest -q                                   # full suite (320 tests)
 python3 -m pytest -q --cov=ssis_validator --cov-report=term
 python3 -m ruff check src tests scripts                # lint
+python3 scripts/verify_release.py --clean-checkout     # installed-wheel release gate
 python3 scripts/render_rules_doc.py                    # regenerate docs/RULES.md
 python3 scripts/generate_evidence.py                   # regenerate evidence/
 python3 -m ssis_validator samples/                     # run without installing
 ```
+
+`verify_release.py` needs `build` and (optionally) `jsonschema` to produce the
+sdist and validate the report. It builds the wheel, installs it into a throwaway
+venv with `--no-index --no-deps`, and drives the installed console script. It is
+the only gate that proves the *artifact*, not the `src/` tree.
 
 `pytest` is configured with `pythonpath = ["src", "tests"]`, so no environment
 variables are needed. `tests/support.py` is importable as `support`.
@@ -39,6 +45,13 @@ variables are needed. `tests/support.py` is importable as `support`.
 6. **Docs are generated or tested.** `docs/RULES.md` comes from
    `scripts/render_rules_doc.py`; `tests/test_docs.py` fails when it drifts, and
    also checks README links resolve.
+7. **Reports are privacy-safe.** Never write a host path into a report. The
+   engine records `path_base` symbolically (`"."` when relative rendering is on,
+   `null` otherwise); `tests/test_release_contract.py` asserts no absolute path
+   or sample secret reaches a report.
+8. **Release verification runs against the wheel.** Source-tree tests are not
+   enough: `scripts/verify_release.py` must pass, including the no-index install,
+   console script, corpus, schema, determinism, privacy, and XXE checks.
 
 ## Layout
 
@@ -52,10 +65,13 @@ src/ssis_validator/
   report.py        text/JSON rendering
   cli.py           argparse, exit codes 0/1/2/3
   rules/           one module per family + base registry + parse rules
-tests/             unit, CLI, schema, golden-sample tests
+tests/             unit, CLI, schema, golden-sample, release-contract tests
 samples/           14 synthetic packages; one concern each, exact expectations
-evidence/          generated artifacts + SHA256SUMS (do not hand-edit)
 schemas/           report.schema.json (version 1.0)
+docs/RELEASE.md    supported versions, artifact checks, limitations, checklist
+scripts/verify_release.py  installed-wheel release gate
+MANIFEST.in        makes the sdist self-testable (tests, samples, docs, scripts)
+evidence/          generated artifacts + SHA256SUMS (do not hand-edit)
 ```
 
 ## Adding a rule
@@ -88,5 +104,8 @@ schemas/           report.schema.json (version 1.0)
 ## Ownership
 
 Repository: `Vision1224/ssis-package-validator`. Default branch `main`. The CI
-workflow lints, tests on Python 3.9–3.13, validates the corpus with the installed
-console script, and fails if `docs/RULES.md` or `evidence/` drift from the code.
+workflow lints, tests on Python 3.9–3.13, runs the installed console script on
+3.9/3.10/3.13, validates and reproduces the corpus, verifies `SHA256SUMS`, and
+fails if `docs/RULES.md` or `evidence/` drift from the code. A separate
+`release-artifacts` job runs `verify_release.py --clean-checkout` and uploads the
+wheel, sdist, and verification summary.

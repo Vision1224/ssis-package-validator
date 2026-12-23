@@ -51,7 +51,9 @@ class AnalysisOptions:
             "select_rules": sorted(self.select_rules) if self.select_rules is not None else None,
             "ignore_rules": sorted(self.ignore_rules),
             "recursive": self.recursive,
-            "path_base": self.path_base,
+            # Record only that relative rendering happened, never the host
+            # directory: reports must be safe to attach without leaking paths.
+            "path_base": "." if self.path_base is not None else None,
         }
 
 

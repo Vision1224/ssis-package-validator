@@ -4,7 +4,7 @@ Static analysis for SSIS `.dtsx` packages: configuration errors, broken
 references, duplicate identifiers, secret exposure, and actionable warnings —
 before the package reaches a server.
 
-Python 3.9+ · zero runtime dependencies · MIT · 53 rules · 305 tests
+Python 3.9–3.13 · zero runtime dependencies · MIT · 53 rules · 320 tests
 
 An SSIS package is an XML document that describes a workflow: executables,
 connection managers, variables, precedence constraints, and configuration
@@ -47,13 +47,27 @@ FAILED: 5 error(s), 1 warning(s), 1 info(s) — exit 1
 
 ## Install
 
+Supported on Python 3.9 through 3.13. The package is pure Python with zero
+runtime dependencies, so it installs into locked-down build agents.
+
 ```bash
-pip install .
+python -m pip install ssis_package_validator-1.0.0-py3-none-any.whl
 ssis-validate --version
 ```
 
-No runtime dependencies means it installs into locked-down build agents. It also
-runs straight from a checkout, with nothing installed at all:
+To verify a release candidate from source instead of trusting the wheel, see
+[`docs/RELEASE.md`](docs/RELEASE.md). The short version:
+
+```bash
+python3 -m pip install build jsonschema
+python3 scripts/verify_release.py --clean-checkout
+```
+
+That builds the wheel and sdist, installs the wheel into a throwaway virtual
+environment with `--no-index --no-deps`, and drives the corpus, schema, privacy,
+determinism, and XXE checks through the installed console script.
+
+It also runs straight from a checkout, with nothing installed at all:
 
 ```bash
 python -m ssis_validator samples/
@@ -114,7 +128,7 @@ the test suite:
   "tool": { "name": "ssis-package-validator", "version": "1.0.0" },
   "generated_at": "2026-01-01T00:00:00Z",
   "options": { "fail_on": "error", "min_severity": "info", "select_rules": null,
-               "ignore_rules": [], "recursive": true },
+               "ignore_rules": [], "recursive": true, "path_base": "." },
   "rules_applied": ["SSV001", "SSV002", "SSV003", "..."],
   "summary": { "packages_scanned": 14, "packages_parsed": 11,
                "packages_failed_to_parse": 3, "findings_total": 60,
@@ -176,7 +190,8 @@ Everything below is reproducible from a clean checkout with the standard
 library plus `pytest`.
 
 ```bash
-python3 -m pytest -q                                   # 305 passed, 1 skipped, 95% coverage
+python3 -m pytest -q                                   # 320 passed, 95% coverage
+python3 scripts/verify_release.py --clean-checkout     # installed-wheel release proof
 python3 scripts/generate_evidence.py                   # rebuilds evidence/
 python3 scripts/render_rules_doc.py                    # rebuilds docs/RULES.md
 ```
@@ -189,7 +204,17 @@ set per sample, so those numbers are a golden expectation rather than a
 snapshot.
 
 The synthetic corpus in [`samples/`](samples) is the acceptance fixture: one
-file per concern, each with a documented expected finding set.
+file per concern, each with a documented expected finding set. Reports are
+reproducible: pin `SSIS_VALIDATOR_TIMESTAMP`, pass `--relative-paths`, and two
+runs are byte-identical. The host directory is never written into the report.
+
+## Release readiness
+
+Supported versions, artifact contents, the full verification procedure, and the
+release checklist are in [`docs/RELEASE.md`](docs/RELEASE.md). In short: the
+wheel contains only the package, installs with `--no-index --no-deps`, and
+`scripts/verify_release.py --clean-checkout` proves the installed console script
+against the synthetic corpus before a revision is tagged.
 
 ## Design notes
 
@@ -209,6 +234,9 @@ add a rule.
 
 ## Honest limitations
 
+The release-specific boundaries are listed in full in
+[`docs/RELEASE.md`](docs/RELEASE.md). The main ones:
+
 * The parser is a *tolerant reader*, not a full SSIS schema implementation:
   it extracts the object model the rules need, and ignores designer-only XML.
 * Expressions are scanned for `@[Namespace::Name]` references, not parsed as an
@@ -218,12 +246,17 @@ add a rule.
 * Protection-level findings describe configuration state; the tool does not
   attempt to prove that a blob is decryptable.
 * Line numbers come from `expat` and are best-effort, not a full XML source map.
+* The committed corpus is synthetic; it isolates rules rather than claiming to
+  cover every real-world SSIS dialect.
+* CI exercises Ubuntu only. The code is pure Python, but Windows and macOS are
+  not part of the verified matrix.
 
 ## Development
 
 ```bash
 python3 -m pytest -q --cov=ssis_validator --cov-report=term   # tests + coverage
-python3 -m ruff check src tests                               # lint
+python3 -m ruff check src tests scripts                       # lint
+python3 scripts/verify_release.py --clean-checkout             # installed-wheel proof
 python3 scripts/generate_evidence.py                          # refresh evidence
 python3 scripts/render_rules_doc.py                           # refresh rule docs
 ```
@@ -236,11 +269,11 @@ src/ssis_validator/        package (parser, rules, engine, report, CLI)
   package.py               .dtsx object model and tolerant parser
   redaction.py             secret detection and masking
   rules/                   one module per rule family
-tests/                     305 tests (unit, CLI, schema, golden samples)
+tests/                     320 tests (unit, CLI, schema, golden samples, release)
 samples/                   14 synthetic packages, one concern each
 schemas/                   JSON Schema for the report
-docs/                      rules, architecture, security, CI, acceptance
-scripts/                   evidence and documentation generators
+docs/                      rules, architecture, security, CI, acceptance, release
+scripts/                   evidence, docs, and release verifiers
 evidence/                  committed results of the generators
 ```
 

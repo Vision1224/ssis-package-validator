@@ -96,7 +96,7 @@
             "string",
             "null"
           ],
-          "description": "Directory the reported package paths are relative to; null when paths are as supplied."
+          "description": "\".\" when package paths are rendered relative to a base directory; null when paths are as supplied. The host directory is never recorded."
         }
       }
     },

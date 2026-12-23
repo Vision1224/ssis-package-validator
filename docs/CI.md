@@ -5,15 +5,24 @@ output, exit code 1 on real defects, no services to start.
 
 ## GitHub Actions
 
-`.github/workflows/ci.yml` in this repository does three things:
+`.github/workflows/ci.yml` in this repository does five things:
 
-1. `lint` — `ruff check src tests`
-2. `test` — `pytest` with coverage, on Python 3.9 through 3.13
-3. `validate-samples` — installs the package and runs `ssis-validate samples/`,
-   uploads `evidence/samples-report.json` as an artifact, and asserts the exit
-   code is the documented one
+1. `lint` — `ruff check src tests scripts`
+2. `test` — installs the package (so the console script is exercised) and runs
+   `pytest` with coverage on Python 3.9 through 3.13
+3. `installed-smoke` — installs the package and runs `ssis-validate` on 3.9,
+   3.10, and 3.13: version, clean sample, corpus exit code, module entry point,
+   and the XXE refusal
+4. `validate-samples` — validates the corpus, checks that two pinned runs are
+   byte-identical, scans the report for secrets and absolute paths, verifies
+   `evidence/SHA256SUMS`, and fails if `docs/RULES.md` or `evidence/` drift
+5. `release-artifacts` — runs `scripts/verify_release.py --clean-checkout`,
+   which builds the wheel and sdist from `git archive HEAD`, installs the wheel
+   with `--no-index --no-deps`, and uploads the artifacts plus a JSON
+   verification summary
 
-Step 3 is the interesting one for consumers:
+`installed-smoke` and `release-artifacts` are the interesting ones for
+consumers: they prove what a user installs, not what the checkout imports.
 
 ```yaml
 - name: Validate SSIS packages
@@ -64,7 +73,9 @@ git diff --exit-code -- evidence/report.json
 ```
 
 Without `--relative-paths` the report contains absolute paths and every machine
-produces a different file.
+produces a different file. The report also records `path_base` symbolically
+(`"."` or `null`), so even a library caller that passes an absolute base cannot
+leak the host directory.
 
 ## Thresholds per environment
 

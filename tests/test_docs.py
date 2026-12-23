@@ -44,7 +44,8 @@ def test_rules_doc_lists_every_rule_and_title():
 
 @pytest.mark.parametrize(
     "name",
-    ["RULES.md", "ARCHITECTURE.md", "SECURITY.md", "CI.md", "BEFORE_AFTER.md", "ACCEPTANCE.md"],
+    ["RULES.md", "ARCHITECTURE.md", "SECURITY.md", "CI.md", "BEFORE_AFTER.md",
+     "ACCEPTANCE.md", "RELEASE.md"],
 )
 def test_documentation_files_exist_and_are_substantial(name):
     text = read("docs", name)

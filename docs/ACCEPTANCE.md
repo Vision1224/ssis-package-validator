@@ -7,11 +7,12 @@ installation.
 ## One-command reproduction
 
 ```bash
-python3 -m pytest -q                                   # unit, CLI, schema, golden samples
-python3 -m ruff check src tests                        # lint
-python3 scripts/generate_evidence.py                   # rebuild evidence/
-python3 scripts/render_rules_doc.py                    # rebuild docs/RULES.md
-(cd evidence && sha256sum -c SHA256SUMS)               # verify the recorded digests
+python3 -m pytest -q                                      # unit, CLI, schema, golden samples, release
+python3 -m ruff check src tests scripts                   # lint
+python3 scripts/verify_release.py --clean-checkout        # build + install the wheel, run the corpus
+python3 scripts/generate_evidence.py                      # rebuild evidence/
+python3 scripts/render_rules_doc.py                       # rebuild docs/RULES.md
+(cd evidence && sha256sum -c SHA256SUMS)                  # verify the recorded digests
 ```
 
 ## Requirement to evidence
@@ -28,9 +29,15 @@ python3 scripts/render_rules_doc.py                    # rebuild docs/RULES.md
 | JSON reports | `src/ssis_validator/report.py`, `schemas/report.schema.json` | `tests/test_report_schema.py`, `evidence/samples-report.json` |
 | Synthetic SSIS packages | `samples/` (14 files) | `tests/test_samples.py` asserts the exact rule set per file |
 | Safe XML parsing | `src/ssis_validator/safe_xml.py` | `tests/test_safe_xml.py` (24 tests incl. XXE, bombs, limits) |
-| Comprehensive tests | `tests/` (305 tests) | `evidence/pytest.txt` |
+| Comprehensive tests | `tests/` (320 tests) | `evidence/pytest.txt` |
 | Working documentation | `README.md`, `docs/` | `tests/test_docs.py` (catalog/link/doc sync) |
 | No execution, no DB, no decryption | by construction; no such code paths | `tests/test_safe_xml.py`, `tests/test_samples.py` (no secret leakage), `docs/SECURITY.md` |
+| Installed-package testing | `scripts/verify_release.py` | builds wheel + sdist, inspects contents, installs with `--no-index --no-deps` into a clean venv, runs the console script, schema, privacy, determinism, and XXE checks |
+| Supported Python versions | `pyproject.toml` (`>=3.9`, classifiers 3.9–3.13) | CI `test` matrix 3.9–3.13 and `installed-smoke` on 3.9/3.10/3.13 |
+| Clean-checkout verification | `verify_release.py --clean-checkout` | verifies an exact `git archive HEAD` tree; CI `release-artifacts` job |
+| Reproducible synthetic demonstrations | pinned `SSIS_VALIDATOR_TIMESTAMP`, `--relative-paths` | byte-identical reports in CI and `tests/test_release_contract.py` |
+| Privacy-safe reports | `engine.options_payload` records `path_base` symbolically; `redaction.py` | `tests/test_release_contract.py` (no secrets, no absolute paths), verifier privacy checks |
+| Documented limitations | `docs/RELEASE.md` | `tests/test_release_contract.py` |
 
 ## Expected CLI outcomes
 
@@ -70,7 +77,7 @@ The full text and JSON output of the corpus run is committed as
 | Rejected on purpose (`malformed`, `unsafe_doctype`, `not_a_package`) | 3 |
 | Findings | 60 (32 error, 23 warning, 5 info) |
 | Rules exercised by files | 52 of 53 (`SSV003` needs a limit override) |
-| Test suite | 305 passed, 1 skipped |
+| Test suite | 320 passed |
 | Coverage (statement + branch, `src/ssis_validator`) | 95% |
 
 ## Manual spot checks
@@ -106,3 +113,7 @@ diff /tmp/a.json /tmp/b.json && echo identical
 * [x] Reproducible evidence, checksummed
 * [x] CI that lints, tests on five Python versions, and validates the corpus
 * [x] Documentation that stays in sync with the code (`tests/test_docs.py`)
+* [x] Wheel and sdist verified from a clean checkout, installed into a clean venv
+* [x] Console script exercised on the oldest and newest supported interpreters
+* [x] Reports proven reproducible and privacy-safe (no secrets, no host paths)
+* [x] Limitations, supported versions, and the release checklist documented
