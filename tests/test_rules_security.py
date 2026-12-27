@@ -200,6 +200,9 @@ def test_sql_command_with_credential_literal(tmp_path):
         "EXEC sp_password 'LEAKME6xyz', 'LEAKME7xyz'",
         "EXEC sp_addlinkedsrvlogin @rmtsrvname='s', @rmtuser='u', "
         "@rmtpassword='LEAKME8xyz'; SELECT 1 WHERE password='z'",
+        "CREATE CREDENTIAL cred WITH IDENTITY = 'sa', SECRET = 'LEAKME9xyz'",
+        "EXEC sp_setapprole 'r', 'LEAKME10xyz'",
+        "EXEC xp_cmdshell 'sqlcmd -U sa -P LEAKME11xyz'",
     ],
 )
 def test_sql_task_credential_forms_are_flagged_without_leaking(tmp_path, statement):
@@ -212,6 +215,22 @@ def test_sql_task_credential_forms_are_flagged_without_leaking(tmp_path, stateme
     text = render_text(report, color=False)
     assert "LEAKME" not in payload
     assert "LEAKME" not in text
+
+
+def test_sql_comment_text_is_not_printed_in_evidence(tmp_path):
+    statement = "-- password is LEAKC\nCREATE LOGIN b WITH PASSWORD = 'x'"
+    report = analyze_xml(
+        make_package(protection_level=None, executables=[sql_task(statement)]),
+        tmp_path,
+    )
+    assert "SSV603" in rule_id_set(report)
+    payload = json.dumps(report.to_dict())
+    text = render_text(report, color=False)
+    assert "LEAKC" not in payload
+    assert "LEAKC" not in text
+    (finding,) = findings_named(report, "SSV603")
+    assert "password is" not in (finding.evidence or "").lower()
+    assert "--" not in (finding.evidence or "")
 
 
 def test_variable_values_and_configuration_sources_are_not_emitted(tmp_path):

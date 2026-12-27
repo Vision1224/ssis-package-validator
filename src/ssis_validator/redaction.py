@@ -38,20 +38,83 @@ SECRET_KEY_TOKENS: Tuple[str, ...] = (
 
 _SQL_SECRET_PATTERNS = (
     re.compile(
-        r"(?i)(?<![A-Za-z0-9_])(@?[\w.]*password|passwd|pwd)\s*=\s*"
+        r"(?i)(?<![A-Za-z0-9_])(@?[\w.]*(?:password|passwd|pwd|secret))\s*=\s*"
         r"(?:N?'(?:[^']|'')*'|\"(?:[^\"]|\"\")*\"|[^;\s,)]+)"
     ),
     re.compile(r"(?i)\b(identified\s+by)\s+(?:'[^']*'|\S+)"),
     re.compile(r"(?i)\b(access\s+key|account\s+key)\s*=\s*[^;\s]+"),
 )
 
-#: Stored procedures whose arguments are credentials.
+#: Stored procedures whose arguments or command text can carry credentials.
 _SQL_CREDENTIAL_PROCEDURE_PATTERN = re.compile(
-    r"(?i)\b(?:sp_addlogin|sp_password|sp_addlinkedsrvlogin)\b"
+    r"(?i)\b(?:sp_addlogin|sp_password|sp_addlinkedsrvlogin|sp_setapprole|xp_cmdshell)\b"
 )
 
 _SQL_SINGLE_QUOTED_PATTERN = re.compile(r"(?s)N?'(?:[^']|'')*'")
 _SQL_DOUBLE_QUOTED_PATTERN = re.compile(r'(?s)"(?:[^"]|"")*"')
+
+
+def _strip_sql_comments(text: str) -> str:
+    """Remove SQL comments without touching quoted strings or identifiers."""
+
+    out: List[str] = []
+    index = 0
+    length = len(text)
+    quote = ""
+    while index < length:
+        char = text[index]
+        if quote:
+            out.append(char)
+            if char == quote:
+                if index + 1 < length and text[index + 1] == quote:
+                    out.append(text[index + 1])
+                    index += 2
+                    continue
+                quote = ""
+            index += 1
+            continue
+        if char in "'\"":
+            quote = char
+            out.append(char)
+            index += 1
+            continue
+        if char == "[":
+            out.append(char)
+            index += 1
+            while index < length:
+                out.append(text[index])
+                if text[index] == "]":
+                    if index + 1 < length and text[index + 1] == "]":
+                        out.append(text[index + 1])
+                        index += 2
+                        continue
+                    index += 1
+                    break
+                index += 1
+            continue
+        if char == "-" and index + 1 < length and text[index + 1] == "-":
+            index += 2
+            while index < length and text[index] not in "\r\n":
+                index += 1
+            out.append(" ")
+            continue
+        if char == "/" and index + 1 < length and text[index + 1] == "*":
+            index += 2
+            depth = 1
+            while index < length and depth:
+                if text[index] == "/" and index + 1 < length and text[index + 1] == "*":
+                    depth += 1
+                    index += 2
+                elif text[index] == "*" and index + 1 < length and text[index + 1] == "/":
+                    depth -= 1
+                    index += 2
+                else:
+                    index += 1
+            out.append(" ")
+            continue
+        out.append(char)
+        index += 1
+    return "".join(out)
 
 
 def _mask_single_quoted(match: "re.Match[str]") -> str:
@@ -192,11 +255,11 @@ def _finish(text: str, max_length: int) -> str:
 
 
 def redact_sql(text: Optional[str], *, max_length: int = 200) -> str:
-    """Mask every quoted literal and credential assignment in SQL/command text."""
+    """Mask comments, quoted literals, and credential assignments in SQL text."""
 
     if not text:
         return ""
-    redacted = _redact_assignments(_mask_quoted_literals(text))
+    redacted = _redact_assignments(_mask_quoted_literals(_strip_sql_comments(text)))
     return _finish(redacted, max_length)
 
 
@@ -214,9 +277,10 @@ def contains_credential_literal(text: Optional[str]) -> bool:
 
     if not text:
         return False
-    if _SQL_CREDENTIAL_PROCEDURE_PATTERN.search(text):
+    cleaned = _strip_sql_comments(text)
+    if _SQL_CREDENTIAL_PROCEDURE_PATTERN.search(cleaned):
         return True
-    return any(pattern.search(text) for pattern in _SQL_SECRET_PATTERNS)
+    return any(pattern.search(cleaned) for pattern in _SQL_SECRET_PATTERNS)
 
 
 def format_key_list(keys: Sequence[str]) -> str:

@@ -47,13 +47,17 @@ secret material is masked before it reaches a `Finding`:
 
 * connection-string values whose key is a credential (`Password`, `Pwd`,
   `AccessKey`, `Token`, `SAS`, `ClientSecret`, …) become `***`,
-* SQL evidence masks every quoted literal, plus credential assignments
-  (`PASSWORD=…`, `OLD_PASSWORD=…`, `pwd=…`) and credential procedures
-  (`sp_addlogin`, `sp_password`, `sp_addlinkedsrvlogin`, `ALTER LOGIN`, …),
+* SQL evidence strips `--` and `/* … */` comments, masks every quoted literal,
+  and masks credential assignments (`PASSWORD=…`, `OLD_PASSWORD=…`, `pwd=…`,
+  `SECRET=…`) and credential procedures (`sp_addlogin`, `sp_password`,
+  `sp_addlinkedsrvlogin`, `sp_setapprole`, `xp_cmdshell`, `ALTER LOGIN`, …),
 * secret property values are never echoed; only the property *name* is,
 * names, paths, and expressions interpolated into findings pass through the
   same text redaction,
 * evidence strings are truncated after masking.
+
+Detection is pattern based and covers only the forms listed above. Obfuscated,
+dynamically assembled, or less common credential syntax can be missed.
 
 `tests/test_rules_security.py` and `tests/test_samples.py` assert that the fake
 passwords committed in `samples/` never appear anywhere in a text or JSON

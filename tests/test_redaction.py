@@ -100,6 +100,50 @@ def test_credential_statements_mask_every_literal(sql):
     assert "LEAKME" not in redact_text(sql)
 
 
+@pytest.mark.parametrize(
+    "sql",
+    [
+        "CREATE CREDENTIAL cred WITH IDENTITY = 'sa', SECRET = 'LEAKME9xyz'",
+        "EXEC sp_setapprole 'r', 'LEAKME10xyz'",
+        "EXEC xp_cmdshell 'sqlcmd -U sa -P LEAKME11xyz'",
+    ],
+)
+def test_additional_credential_forms_are_detected_and_masked(sql):
+    assert contains_credential_literal(sql)
+    assert "LEAKME" not in redact_sql(sql)
+    assert "LEAKME" not in redact_text(sql)
+
+
+@pytest.mark.parametrize(
+    "sql",
+    [
+        "-- password is LEAKC\nCREATE LOGIN b WITH PASSWORD = 'x'",
+        "/* password is LEAKC */\nCREATE LOGIN b WITH PASSWORD = 'x'",
+        "/* outer /* inner LEAKC */ still */\nCREATE LOGIN b WITH PASSWORD = 'x'",
+        "SELECT 'it''s -- fine' FROM t WHERE PASSWORD = 'x'",
+    ],
+)
+def test_sql_comments_are_not_shown_in_evidence(sql):
+    masked = redact_sql(sql)
+    assert "LEAKC" not in masked
+    assert "--" not in masked
+    assert "/*" not in masked
+
+
+def test_sql_comment_markers_in_bracket_identifiers_are_preserved():
+    masked = redact_sql("SELECT [--not a comment]]x] FROM t WHERE PASSWORD = 'x'")
+    assert "[--not a comment]]x]" in masked
+    assert "PASSWORD=***" in masked
+
+
+@pytest.mark.parametrize(
+    "sql",
+    ["-- PASSWORD='LEAKME12xyz'", "/* PASSWORD='LEAKME12xyz' */"],
+)
+def test_comments_do_not_trigger_credential_detection(sql):
+    assert not contains_credential_literal(sql)
+
+
 def test_sql_without_credentials_is_untouched():
     sql = "SELECT 1 FROM dbo.Staging WHERE BatchId = 7"
     assert not contains_credential_literal(sql)
