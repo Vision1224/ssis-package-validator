@@ -217,6 +217,14 @@ def test_sql_task_credential_forms_are_flagged_without_leaking(tmp_path, stateme
     assert "LEAKME" not in text
 
 
+def test_xp_cmdshell_without_credentials_is_not_flagged(tmp_path):
+    report = analyze_xml(
+        make_package(protection_level=None, executables=[sql_task("EXEC xp_cmdshell 'dir'")]),
+        tmp_path,
+    )
+    assert "SSV603" not in rule_id_set(report)
+
+
 def test_sql_comment_text_is_not_printed_in_evidence(tmp_path):
     statement = "-- password is LEAKC\nCREATE LOGIN b WITH PASSWORD = 'x'"
     report = analyze_xml(

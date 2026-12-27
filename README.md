@@ -4,7 +4,7 @@ Static analysis for SSIS `.dtsx` packages: configuration errors, broken
 references, duplicate identifiers, secret exposure, and actionable warnings —
 before the package reaches a server.
 
-Python 3.9–3.13 · zero runtime dependencies · MIT · 53 rules · 362 tests
+Python 3.9–3.13 · zero runtime dependencies · MIT · 53 rules · 364 tests
 
 An SSIS package is an XML document that describes a workflow: executables,
 connection managers, variables, precedence constraints, and configuration
@@ -190,7 +190,7 @@ Everything below is reproducible from a clean checkout with the standard
 library plus `pytest`.
 
 ```bash
-python3 -m pytest -q                                   # 362 passed, 95% coverage
+python3 -m pytest -q                                   # 364 passed, 95% coverage
 python3 scripts/verify_release.py --clean-checkout     # installed-wheel release proof
 python3 scripts/generate_evidence.py                   # rebuilds evidence/
 python3 scripts/render_rules_doc.py                    # rebuilds docs/RULES.md
@@ -253,8 +253,9 @@ The release-specific boundaries are listed in full in
 * Credential detection is pattern based. It covers connection-string credential
   keys, `PASSWORD`/`OLD_PASSWORD`/`pwd`/`SECRET` assignments, `IDENTIFIED BY`,
   `sp_addlogin`, `sp_password`, `sp_addlinkedsrvlogin`, `sp_setapprole`,
-  `xp_cmdshell`, and `AccessKey`/`AccountKey`. It can miss obfuscated,
-  dynamically assembled, or less common forms; it is not a SQL parser.
+  `xp_cmdshell` command text that passes a password flag to `sqlcmd`/`bcp`/`osql`,
+  and `AccessKey`/`AccountKey`. It can miss obfuscated, dynamically assembled,
+  or less common forms; it is not a SQL parser.
 * Line numbers come from `expat` and are best-effort, not a full XML source map.
 * The committed corpus is synthetic; `valid_package` and `security_issues` use
   the PackageFormatVersion 8 shape SSDT writes, but the corpus still isolates
@@ -280,7 +281,7 @@ src/ssis_validator/        package (parser, rules, engine, report, CLI)
   package.py               .dtsx object model and tolerant parser
   redaction.py             secret detection and masking
   rules/                   one module per rule family
-tests/                     362 tests (unit, CLI, schema, golden samples, release)
+tests/                     364 tests (unit, CLI, schema, golden samples, release)
 samples/                   14 synthetic packages, one concern each
 schemas/                   JSON Schema for the report
 docs/                      rules, architecture, security, CI, acceptance, release

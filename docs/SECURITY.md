@@ -50,7 +50,9 @@ secret material is masked before it reaches a `Finding`:
 * SQL evidence strips `--` and `/* … */` comments, masks every quoted literal,
   and masks credential assignments (`PASSWORD=…`, `OLD_PASSWORD=…`, `pwd=…`,
   `SECRET=…`) and credential procedures (`sp_addlogin`, `sp_password`,
-  `sp_addlinkedsrvlogin`, `sp_setapprole`, `xp_cmdshell`, `ALTER LOGIN`, …),
+  `sp_addlinkedsrvlogin`, `sp_setapprole`, `ALTER LOGIN`, …). It also flags
+  `xp_cmdshell` command text that passes a password flag to `sqlcmd`, `bcp`, or
+  `osql`.
 * secret property values are never echoed; only the property *name* is,
 * names, paths, and expressions interpolated into findings pass through the
   same text redaction,

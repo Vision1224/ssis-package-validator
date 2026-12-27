@@ -144,6 +144,10 @@ def test_comments_do_not_trigger_credential_detection(sql):
     assert not contains_credential_literal(sql)
 
 
+def test_xp_cmdshell_without_credentials_is_not_detected():
+    assert not contains_credential_literal("EXEC xp_cmdshell 'dir'")
+
+
 def test_sql_without_credentials_is_untouched():
     sql = "SELECT 1 FROM dbo.Staging WHERE BatchId = 7"
     assert not contains_credential_literal(sql)

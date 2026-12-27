@@ -45,9 +45,15 @@ _SQL_SECRET_PATTERNS = (
     re.compile(r"(?i)\b(access\s+key|account\s+key)\s*=\s*[^;\s]+"),
 )
 
-#: Stored procedures whose arguments or command text can carry credentials.
+#: Stored procedures whose arguments are credentials.
 _SQL_CREDENTIAL_PROCEDURE_PATTERN = re.compile(
-    r"(?i)\b(?:sp_addlogin|sp_password|sp_addlinkedsrvlogin|sp_setapprole|xp_cmdshell)\b"
+    r"(?i)\b(?:sp_addlogin|sp_password|sp_addlinkedsrvlogin|sp_setapprole)\b"
+)
+
+#: Shell commands that pass a password flag to a SQL command-line client.
+_SQL_SHELL_CREDENTIAL_PATTERN = re.compile(
+    r"(?is)\bxp_cmdshell\b.{0,400}?\b(?:sqlcmd|bcp|osql)\b.{0,400}?"
+    r"(?:-p\s*\S+|/p\s*\S+|--password(?:=|\s+)\S+|password\s*=)"
 )
 
 _SQL_SINGLE_QUOTED_PATTERN = re.compile(r"(?s)N?'(?:[^']|'')*'")
@@ -279,6 +285,8 @@ def contains_credential_literal(text: Optional[str]) -> bool:
         return False
     cleaned = _strip_sql_comments(text)
     if _SQL_CREDENTIAL_PROCEDURE_PATTERN.search(cleaned):
+        return True
+    if _SQL_SHELL_CREDENTIAL_PATTERN.search(cleaned):
         return True
     return any(pattern.search(cleaned) for pattern in _SQL_SECRET_PATTERNS)
 
