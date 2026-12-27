@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<DTS:Executable xmlns:DTS="www.microsoft.com/SqlServer/Dts"
+  DTS:ExecutableType="Microsoft.Package"
+  DTS:ObjectName="Empty_Package"
+  DTS:DTSID="{88888888-0000-0000-0000-000000000001}"
+  DTS:PackageType="5">
+  <DTS:Property DTS:Name="PackageFormatVersion">8</DTS:Property>
+  <DTS:Property DTS:Name="VersionMajor">1</DTS:Property>
+  <DTS:Property DTS:Name="VersionMinor">0</DTS:Property>
+  <DTS:Property DTS:Name="VersionBuild">0</DTS:Property>
+  <DTS:Property DTS:Name="ProtectionLevel">0</DTS:Property>
+  <DTS:Property DTS:Name="LoggingMode">1</DTS:Property>
+  <DTS:Property DTS:Name="Description">Package placeholder with no tasks.</DTS:Property>
+  <DTS:EventHandlers>
+    <DTS:EventHandler DTS:DTSID="{88888888-0000-0000-0000-000000000050}" DTS:ObjectName="OnError">
+      <DTS:Property DTS:Name="EventName">OnError</DTS:Property>
+    </DTS:EventHandler>
+  </DTS:EventHandlers>
+</DTS:Executable>

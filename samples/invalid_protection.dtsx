@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<DTS:Executable xmlns:DTS="www.microsoft.com/SqlServer/Dts"
+  DTS:ExecutableType="Microsoft.Package"
+  DTS:ObjectName="Invalid_Protection"
+  DTS:DTSID="{66666666-0000-0000-0000-000000000001}"
+  DTS:PackageType="5">
+  <DTS:Property DTS:Name="PackageFormatVersion">8</DTS:Property>
+  <DTS:Property DTS:Name="VersionMajor">1</DTS:Property>
+  <DTS:Property DTS:Name="VersionMinor">0</DTS:Property>
+  <DTS:Property DTS:Name="VersionBuild">1</DTS:Property>
+  <DTS:Property DTS:Name="ProtectionLevel">9</DTS:Property>
+  <DTS:Property DTS:Name="LoggingMode">1</DTS:Property>
+  <DTS:Property DTS:Name="Description">Package with an undocumented protection level.</DTS:Property>
+  <DTS:Executables>
+    <DTS:Executable DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:DTSID="{66666666-0000-0000-0000-000000000030}" DTS:ObjectName="Noop">
+      <DTS:Property DTS:Name="Description">Does nothing, exists so the package is valid.</DTS:Property>
+      <DTS:Property DTS:Name="SqlStatementSource">SELECT 1</DTS:Property>
+      <DTS:Property DTS:Name="FailPackageOnFailure">1</DTS:Property>
+    </DTS:Executable>
+  </DTS:Executables>
+  <DTS:EventHandlers>
+    <DTS:EventHandler DTS:DTSID="{66666666-0000-0000-0000-000000000050}" DTS:ObjectName="OnError">
+      <DTS:Property DTS:Name="EventName">OnError</DTS:Property>
+    </DTS:EventHandler>
+  </DTS:EventHandlers>
+</DTS:Executable>

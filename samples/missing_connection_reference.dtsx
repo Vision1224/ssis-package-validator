@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<DTS:Executable xmlns:DTS="www.microsoft.com/SqlServer/Dts"
+  DTS:ExecutableType="Microsoft.Package"
+  DTS:ObjectName="Missing_Connection_Reference"
+  DTS:DTSID="{cccccccc-0000-0000-0000-000000000001}"
+  DTS:PackageType="5">
+  <DTS:Property DTS:Name="PackageFormatVersion">8</DTS:Property>
+  <DTS:Property DTS:Name="VersionMajor">1</DTS:Property>
+  <DTS:Property DTS:Name="VersionMinor">0</DTS:Property>
+  <DTS:Property DTS:Name="VersionBuild">2</DTS:Property>
+  <DTS:Property DTS:Name="ProtectionLevel">0</DTS:Property>
+  <DTS:Property DTS:Name="LoggingMode">1</DTS:Property>
+  <DTS:Property DTS:Name="Description">Connection reference faults used by the acceptance suite.</DTS:Property>
+  <DTS:ConnectionManagers>
+    <DTS:ConnectionManager DTS:CreationName="OLEDB" DTS:DTSID="{cccccccc-0000-0000-0000-000000000010}" DTS:ObjectName="CM_Source">
+      <DTS:Property DTS:Name="ObjectName">CM_Source</DTS:Property>
+      <DTS:Property DTS:Name="ConnectionString">Data Source=localhost;Initial Catalog=Staging;Provider=SQLNCLI11.1;Integrated Security=SSPI;</DTS:Property>
+    </DTS:ConnectionManager>
+    <DTS:ConnectionManager DTS:CreationName="OLEDB" DTS:DTSID="{cccccccc-0000-0000-0000-000000000011}" DTS:ObjectName="CM_Source">
+      <DTS:Property DTS:Name="ObjectName">CM_Source</DTS:Property>
+      <DTS:Property DTS:Name="ConnectionString">Data Source=localhost;Initial Catalog=Archive;Provider=SQLNCLI11.1;Integrated Security=SSPI;</DTS:Property>
+    </DTS:ConnectionManager>
+    <DTS:ConnectionManager DTS:CreationName="OLEDB" DTS:DTSID="{cccccccc-0000-0000-0000-000000000012}" DTS:ObjectName="CM_Unused">
+      <DTS:Property DTS:Name="ObjectName">CM_Unused</DTS:Property>
+      <DTS:Property DTS:Name="ConnectionString">Data Source=localhost;Initial Catalog=Scratch;Provider=SQLNCLI11.1;Integrated Security=SSPI;</DTS:Property>
+    </DTS:ConnectionManager>
+    <DTS:ConnectionManager DTS:CreationName="OLEDB" DTS:DTSID="{cccccccc-0000-0000-0000-000000000013}" DTS:ObjectName="CM_Broken">
+      <DTS:Property DTS:Name="ObjectName">CM_Broken</DTS:Property>
+      <DTS:Property DTS:Name="ConnectionString"></DTS:Property>
+    </DTS:ConnectionManager>
+    <DTS:ConnectionManager DTS:CreationName="OLEDB" DTS:DTSID="not-a-guid" DTS:ObjectName="CM_BadId">
+      <DTS:Property DTS:Name="ObjectName">CM_BadId</DTS:Property>
+      <DTS:Property DTS:Name="ConnectionString">Data Source=localhost;Initial Catalog=Scratch;Provider=SQLNCLI11.1;Integrated Security=SSPI;</DTS:Property>
+    </DTS:ConnectionManager>
+  </DTS:ConnectionManagers>
+  <DTS:Executables>
+    <DTS:Executable DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:DTSID="{cccccccc-0000-0000-0000-000000000030}" DTS:ObjectName="Load">
+      <DTS:Property DTS:Name="Description">Loads staged rows through the live connection.</DTS:Property>
+      <DTS:Property DTS:Name="Connection">CM_Source</DTS:Property>
+      <DTS:Property DTS:Name="SqlStatementSource">SELECT 1</DTS:Property>
+      <DTS:Property DTS:Name="FailPackageOnFailure">1</DTS:Property>
+    </DTS:Executable>
+    <DTS:Executable DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:DTSID="{cccccccc-0000-0000-0000-000000000031}" DTS:ObjectName="Archive">
+      <DTS:Property DTS:Name="Description">Archives rows through a connection manager that was deleted.</DTS:Property>
+      <DTS:Property DTS:Name="Connection">CM_Missing</DTS:Property>
+      <DTS:Property DTS:Name="SqlStatementSource">SELECT 2</DTS:Property>
+      <DTS:Property DTS:Name="FailPackageOnFailure">1</DTS:Property>
+    </DTS:Executable>
+  </DTS:Executables>
+  <DTS:PrecedenceConstraints>
+    <DTS:PrecedenceConstraint DTS:DTSID="{cccccccc-0000-0000-0000-000000000040}" DTS:ObjectName="Load -> Archive"
+      DTS:From="Missing_Connection_Reference\Load" DTS:To="Missing_Connection_Reference\Archive">
+      <DTS:Property DTS:Name="Value">0</DTS:Property>
+    </DTS:PrecedenceConstraint>
+  </DTS:PrecedenceConstraints>
+  <DTS:EventHandlers>
+    <DTS:EventHandler DTS:DTSID="{cccccccc-0000-0000-0000-000000000050}" DTS:ObjectName="OnError">
+      <DTS:Property DTS:Name="EventName">OnError</DTS:Property>
+    </DTS:EventHandler>
+  </DTS:EventHandlers>
+</DTS:Executable>
