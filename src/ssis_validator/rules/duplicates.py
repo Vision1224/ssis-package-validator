@@ -37,11 +37,12 @@ class DuplicateExecutableIdRule(Rule):
                 continue
             yield self.finding(
                 package,
-                f"executable DTSID {executable.dtsid} is shared by '{first.path}' and '{executable.path}'",
+                f"executable DTSID {redact_text(executable.dtsid)} is shared by "
+                f"'{redact_text(first.path)}' and '{redact_text(executable.path)}'",
                 object_path=executable.path,
                 property_name="DTSID",
                 line=executable.line,
-                evidence=executable.dtsid,
+                evidence=redact_text(executable.dtsid),
             )
 
 
@@ -72,7 +73,8 @@ class DuplicateExecutableNameRule(Rule):
                 continue
             yield self.finding(
                 package,
-                f"task name '{executable.name}' is used twice under '{executable.parent_path}'",
+                f"task name '{redact_text(executable.name)}' is used twice under "
+                f"'{redact_text(executable.parent_path)}'",
                 object_path=executable.path,
                 property_name="ObjectName",
                 line=executable.line,
@@ -107,12 +109,12 @@ class CaseCollisionRule(Rule):
             distinct = {executable.name for executable in executables}
             if len(distinct) < 2:
                 continue
-            names = ", ".join(sorted(distinct))
+            names = redact_text(", ".join(sorted(distinct)))
             yield self.finding(
                 package,
                 f"sibling task names differ only by case: {names}",
                 object_path=executables[0].path,
-                evidence=redact_text(names),
+                evidence=names,
             )
 
 
@@ -143,7 +145,8 @@ class DuplicateVariableRule(Rule):
                 continue
             yield self.finding(
                 package,
-                f"variable '{variable.qualified_name}' is declared more than once in scope '{variable.scope_path}'",
+                f"variable '{redact_text(variable.qualified_name)}' is declared more than once "
+                f"in scope '{redact_text(variable.scope_path)}'",
                 object_path=variable.scope_path,
                 property_name="ObjectName",
                 line=variable.line,
@@ -178,11 +181,12 @@ class DuplicatePrecedenceIdRule(Rule):
                 continue
             yield self.finding(
                 package,
-                f"precedence constraint DTSID {constraint.dtsid} is duplicated in '{constraint.container_path}'",
+                f"precedence constraint DTSID {redact_text(constraint.dtsid)} is duplicated "
+                f"in '{redact_text(constraint.container_path)}'",
                 object_path=constraint.container_path,
                 property_name="DTSID",
                 line=constraint.line,
-                evidence=constraint.dtsid,
+                evidence=redact_text(constraint.dtsid),
             )
 
 
@@ -206,7 +210,7 @@ class MissingExecutableIdRule(Rule):
                 continue
             yield self.finding(
                 package,
-                f"task '{executable.path}' has no DTSID",
+                f"task '{redact_text(executable.path)}' has no DTSID",
                 object_path=executable.path,
                 property_name="DTSID",
                 line=executable.line,

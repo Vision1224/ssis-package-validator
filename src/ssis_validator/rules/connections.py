@@ -61,7 +61,7 @@ class DuplicateConnectionNameRule(Rule):
                 continue
             yield self.finding(
                 package,
-                f"connection manager '{connection.name}' is defined more than once in the same scope",
+                f"connection manager '{redact_text(connection.name)}' is defined more than once in the same scope",
                 object_path=connection.scope_path,
                 property_name="ObjectName",
                 line=connection.line,
@@ -96,12 +96,12 @@ class DuplicateConnectionIdRule(Rule):
                 continue
             yield self.finding(
                 package,
-                f"connection manager DTSID {connection.dtsid} is used by "
-                f"'{first.name}' and '{connection.name}'",
+                f"connection manager DTSID {redact_text(connection.dtsid)} is used by "
+                f"'{redact_text(first.name)}' and '{redact_text(connection.name)}'",
                 object_path=connection.scope_path,
                 property_name="DTSID",
                 line=connection.line,
-                evidence=connection.dtsid,
+                evidence=redact_text(connection.dtsid),
             )
 
 
@@ -167,11 +167,11 @@ class MissingConnectionStringRule(Rule):
                 continue
             yield self.finding(
                 package,
-                f"connection manager '{connection.name}' has no connection string",
+                f"connection manager '{redact_text(connection.name)}' has no connection string",
                 object_path=connection.scope_path,
                 property_name="ConnectionString",
                 line=connection.line,
-                evidence=f"provider={connection.creation_name}",
+                evidence=f"provider={redact_text(connection.creation_name)}",
             )
 
 
@@ -196,7 +196,7 @@ class UnusedConnectionRule(Rule):
         for connection in package.unused_connections():
             yield self.finding(
                 package,
-                f"connection manager '{connection.name}' is not referenced by any task or configuration",
+                f"connection manager '{redact_text(connection.name)}' is not referenced by any task or configuration",
                 object_path=connection.scope_path,
                 property_name="ObjectName",
                 line=connection.line,
@@ -237,7 +237,7 @@ class MissingConnectionReferenceRule(Rule):
             source = ref.property_name or ref.source
             yield self.finding(
                 package,
-                f"task references connection manager '{ref.identifier}' which is not defined",
+                f"task references connection manager '{redact_text(ref.identifier)}' which is not defined",
                 object_path=ref.owner_path,
                 property_name=ref.property_name,
                 line=ref.line,
@@ -271,13 +271,14 @@ class DuplicateConnectionStringRule(Rule):
             if len(connections) < 2:
                 continue
             names = ", ".join(sorted(connection.name or "<unnamed>" for connection in connections))
+            safe_names = redact_text(names)
             yield self.finding(
                 package,
-                f"{len(connections)} connection managers share the same connection string: {names}",
+                f"{len(connections)} connection managers share the same connection string: {safe_names}",
                 object_path=connections[0].scope_path,
                 property_name="ConnectionString",
                 line=connections[0].line,
-                evidence=f"managers: {names}",
+                evidence=f"managers: {safe_names}",
             )
 
 
@@ -303,7 +304,7 @@ class InvalidConnectionIdRule(Rule):
             found = connection.dtsid if connection.dtsid else "absent"
             yield self.finding(
                 package,
-                f"connection manager '{connection.name}' has no valid GUID DTSID",
+                f"connection manager '{redact_text(connection.name)}' has no valid GUID DTSID",
                 object_path=connection.scope_path,
                 property_name="DTSID",
                 line=connection.line,

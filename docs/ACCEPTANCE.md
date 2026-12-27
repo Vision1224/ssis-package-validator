@@ -19,17 +19,17 @@ python3 scripts/render_rules_doc.py                       # rebuild docs/RULES.m
 
 | Requirement | Where it is implemented | How it is proven |
 |-------------|-------------------------|------------------|
-| Static analysis of `.dtsx` | `src/ssis_validator/package.py` | `tests/test_parser.py` (30 tests), `samples/*.dtsx` |
-| Configuration validation | `rules/configuration.py` (`SSV401`–`SSV410`, `SSV604`) | `tests/test_rules_configuration.py` (29 tests), `samples/configuration_errors.dtsx` |
+| Static analysis of `.dtsx` | `src/ssis_validator/package.py` | `tests/test_parser.py` (28 tests), `samples/*.dtsx` |
+| Configuration validation | `rules/configuration.py` (`SSV401`–`SSV410`, `SSV604`) | `tests/test_rules_configuration.py` (31 tests), `samples/configuration_errors.dtsx` |
 | Missing references | `rules/references.py`, `rules/connections.py` | `tests/test_rules_references.py`, `tests/test_rules_connections.py`, `samples/broken_references.dtsx`, `samples/missing_connection_reference.dtsx` |
 | Duplicate identifiers | `rules/duplicates.py` | `tests/test_rules_duplicates.py`, `samples/duplicate_identifiers.dtsx` |
 | Connection-manager references | `rules/connections.py` (`SSV101`–`SSV108`) | same as above, plus scope-shadowing test |
 | Actionable warnings | every `RuleMeta.remediation`; `SSV5xx` advisory family | `docs/RULES.md` (generated), `tests/test_rules_catalog.py` |
-| CLI | `src/ssis_validator/cli.py` | `tests/test_cli.py` (24 tests), `tests/test_entry_points.py` |
+| CLI | `src/ssis_validator/cli.py` | `tests/test_cli.py` (26 tests), `tests/test_entry_points.py` |
 | JSON reports | `src/ssis_validator/report.py`, `schemas/report.schema.json` | `tests/test_report_schema.py`, `evidence/samples-report.json` |
 | Synthetic SSIS packages | `samples/` (14 files) | `tests/test_samples.py` asserts the exact rule set per file |
-| Safe XML parsing | `src/ssis_validator/safe_xml.py` | `tests/test_safe_xml.py` (24 tests incl. XXE, bombs, limits) |
-| Comprehensive tests | `tests/` (334 tests) | `evidence/pytest.txt` |
+| Safe XML parsing | `src/ssis_validator/safe_xml.py` | `tests/test_safe_xml.py` (19 tests incl. XXE, bombs, limits) |
+| Comprehensive tests | `tests/` (348 tests) | `evidence/pytest.txt` |
 | Working documentation | `README.md`, `docs/` | `tests/test_docs.py` (catalog/link/doc sync) |
 | No execution, no DB, no decryption | by construction; no such code paths | `tests/test_safe_xml.py`, `tests/test_samples.py` (no secret leakage), `docs/SECURITY.md` |
 | Installed-package testing | `scripts/verify_release.py` | builds wheel + sdist, inspects contents, installs with `--no-index --no-deps` into a clean venv, runs the console script, schema, privacy, determinism, and XXE checks |
@@ -77,7 +77,7 @@ The full text and JSON output of the corpus run is committed as
 | Rejected on purpose (`malformed`, `unsafe_doctype`, `not_a_package`) | 3 |
 | Findings | 60 (32 error, 23 warning, 5 info) |
 | Rules exercised by files | 52 of 53 (`SSV003` needs a limit override) |
-| Test suite | 334 passed |
+| Test suite | 348 passed |
 | Coverage (statement + branch, `src/ssis_validator`) | 95% |
 
 ## Manual spot checks

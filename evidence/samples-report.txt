@@ -47,7 +47,7 @@ FAIL samples/broken_references.dtsx  (Broken_References)  [1 info, 2 warning, 7 
   ERROR   SSV201  Expression references an undefined variable or parameter
           expression references variable 'User::MissingVar' which is not defined in scope
           at Broken_References\Load line 31
-          evidence: @[User::MissingVar] + " " + (DT_WSTR, 20)@[User::BatchId]
+          evidence: @[User::MissingVar] + "***" + (DT_WSTR, 20)@[User::BatchId]
           fix: Create the referenced variable/parameter, correct the spelling, or delete the stale expression.
   ERROR   SSV201  Expression references an undefined variable or parameter
           expression references package parameter '$$Package::MissingParam' which is not declared
@@ -185,7 +185,7 @@ FAIL samples/invalid_protection.dtsx  (Invalid_Protection)  [1 error]
   ERROR   SSV406  Package protection level is invalid
           ProtectionLevel '9' is not a documented value
           at Invalid_Protection
-          evidence: 9
+          evidence: ProtectionLevel=9
           fix: Set ProtectionLevel to a documented value (0-5).
 
 FAIL samples/malformed.dtsx  [1 error]

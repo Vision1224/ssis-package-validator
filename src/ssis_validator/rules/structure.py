@@ -6,6 +6,7 @@ from typing import Iterable, List
 
 from ..models import Finding, Severity
 from ..package import KNOWN_EXECUTABLE_TYPES, PACKAGE_EXECUTABLE_TYPES, SsisPackage
+from ..redaction import redact_text
 from .base import Rule, RuleMeta, register
 
 
@@ -41,9 +42,9 @@ class PackageTypeRule(Rule):
             return
         yield self.finding(
             package,
-            f"package root declares ExecutableType '{declared}' instead of 'Microsoft.Package'",
+            f"package root declares ExecutableType '{redact_text(declared)}' instead of 'Microsoft.Package'",
             object_path=package.name or "Package",
-            evidence=f"ExecutableType={declared}",
+            evidence=f"ExecutableType={redact_text(declared)}",
         )
 
 
@@ -127,10 +128,11 @@ class UnknownTaskTypeRule(Rule):
             seen.add(exec_type.lower())
             yield self.finding(
                 package,
-                f"task '{executable.name}' uses unrecognised type '{exec_type}'",
+                f"task '{redact_text(executable.name)}' uses unrecognised type "
+                f"'{redact_text(exec_type)}'",
                 object_path=executable.path,
                 line=executable.line,
-                evidence=exec_type,
+                evidence=redact_text(exec_type),
             )
 
 
@@ -166,12 +168,14 @@ class PackageVersionRule(Rule):
             )
             return
         bad: List[str] = [
-            f"{name}={value!r}" for name, value in sorted(present.items()) if not value.strip().isdigit()
+            f"{name}={value!r}"
+            for name, value in sorted(present.items())
+            if not value.strip().isdigit()
         ]
         if bad:
             yield self.finding(
                 package,
                 "package version metadata is not numeric",
                 object_path=package.name or "",
-                evidence=", ".join(bad),
+                evidence=redact_text(", ".join(bad)),
             )

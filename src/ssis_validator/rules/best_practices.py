@@ -6,6 +6,7 @@ from typing import Iterable, Set
 
 from ..models import Finding, Severity
 from ..package import SsisPackage
+from ..redaction import redact_text
 from .base import Rule, RuleMeta, register
 
 
@@ -30,11 +31,11 @@ class TaskDescriptionRule(Rule):
                 continue
             yield self.finding(
                 package,
-                f"task '{executable.name}' has no description",
+                f"task '{redact_text(executable.name)}' has no description",
                 object_path=executable.path,
                 property_name="Description",
                 line=executable.line,
-                evidence=executable.short_type or "task",
+                evidence=redact_text(executable.short_type) or "task",
             )
 
 
@@ -58,7 +59,7 @@ class DisabledTaskRule(Rule):
                 continue
             yield self.finding(
                 package,
-                f"task '{executable.name}' is disabled",
+                f"task '{redact_text(executable.name)}' is disabled",
                 object_path=executable.path,
                 property_name="Disabled",
                 line=executable.line,
@@ -121,11 +122,11 @@ class ErrorPathRule(Rule):
                 continue
             yield self.finding(
                 package,
-                f"task '{executable.name}' has no failure path and does not fail the package",
+                f"task '{redact_text(executable.name)}' has no failure path and does not fail the package",
                 object_path=executable.path,
                 property_name="FailPackageOnFailure",
                 line=executable.line,
-                evidence=executable.short_type or "task",
+                evidence=redact_text(executable.short_type) or "task",
             )
 
 
@@ -153,7 +154,7 @@ class EmptyDataFlowRule(Rule):
                 continue
             yield self.finding(
                 package,
-                f"data flow task '{executable.name}' contains no pipeline components",
+                f"data flow task '{redact_text(executable.name)}' contains no pipeline components",
                 object_path=executable.path,
                 line=executable.line,
                 evidence=f"components={count}",

@@ -47,12 +47,17 @@ secret material is masked before it reaches a `Finding`:
 
 * connection-string values whose key is a credential (`Password`, `Pwd`,
   `AccessKey`, `Token`, `SAS`, `ClientSecret`, …) become `***`,
-* credential literals in SQL (`PASSWORD='…'`, `IDENTIFIED BY '…'`) are masked,
+* SQL evidence masks every quoted literal, plus credential assignments
+  (`PASSWORD=…`, `OLD_PASSWORD=…`, `pwd=…`) and credential procedures
+  (`sp_addlogin`, `sp_password`, `sp_addlinkedsrvlogin`, `ALTER LOGIN`, …),
 * secret property values are never echoed; only the property *name* is,
-* evidence strings are truncated.
+* names, paths, and expressions interpolated into findings pass through the
+  same text redaction,
+* evidence strings are truncated after masking.
 
 `tests/test_rules_security.py` and `tests/test_samples.py` assert that the fake
-passwords committed in `samples/` never appear anywhere in a JSON report.
+passwords committed in `samples/` never appear anywhere in a text or JSON
+report.
 
 What is *not* masked, because it is not a secret: server names, database names,
 user ids, and provider names. Those are needed to act on a finding.

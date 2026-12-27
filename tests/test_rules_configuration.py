@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+
 import pytest
 
 from ssis_validator.rules.configuration import parse_property_path
@@ -131,6 +133,39 @@ def test_configuration_without_property_path_is_valid(tmp_path):
     )
     report = analyze_xml(make_package(configurations=[entry]), tmp_path)
     assert rule_id_set(report) == set()
+
+
+def test_configuration_path_evidence_masks_quoted_literals(tmp_path):
+    report = analyze_xml(
+        make_package(
+            configurations=[
+                config("Cfg", "\\Package.Custom['LEAKCFG'].Properties[Value]")
+            ]
+        ),
+        tmp_path,
+    )
+    assert "SSV410" in rule_id_set(report)
+    assert "LEAKCFG" not in json.dumps(report.to_dict())
+
+
+def test_configuration_name_and_type_with_credentials_are_redacted(tmp_path):
+    report = analyze_xml(
+        make_package(
+            configurations=[
+                config(
+                    "Password=LEAKNAME",
+                    "",
+                    config_type="Password=LEAKTYPE",
+                    source="configured",
+                )
+            ]
+        ),
+        tmp_path,
+    )
+    assert "SSV409" in rule_id_set(report)
+    payload = json.dumps(report.to_dict())
+    assert "LEAKNAME" not in payload
+    assert "LEAKTYPE" not in payload
 
 
 def test_empty_configuration_source(tmp_path):

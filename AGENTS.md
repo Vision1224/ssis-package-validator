@@ -12,7 +12,7 @@ decryption, no writes to input files*. Do not add features that break it.
 ## Commands
 
 ```bash
-python3 -m pytest -q                                   # full suite (334 tests)
+python3 -m pytest -q                                   # full suite (348 tests)
 python3 -m pytest -q --cov=ssis_validator --cov-report=term
 python3 -m ruff check src tests scripts                # lint
 python3 scripts/verify_release.py --clean-checkout     # installed-wheel release gate
@@ -97,6 +97,9 @@ evidence/          generated artifacts + SHA256SUMS (do not hand-edit)
   `conftest.py` autouse fixture.
 * Connection and variable resolution is innermost-scope-first, matching the SSIS
   runtime. Sorting `connections_in_scope()` differently breaks shadowing tests.
+* `redact_text()` masks every quoted literal plus credential assignments and
+  procedure names; `redact_sql()` is the SQL evidence wrapper. Any dynamic text
+  placed in a finding message or evidence must go through one of them.
 * SSDT's save shape differs from the older `DTS:Property` form: the connection
   string is a `DTS:ConnectionString` attribute on the provider element inside
   `DTS:ObjectData`, Execute SQL state is on `SQLTask:SqlTaskData`, Data Flow

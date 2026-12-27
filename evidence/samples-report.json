@@ -244,7 +244,7 @@
             "line": 31
           },
           "remediation": "Create the referenced variable/parameter, correct the spelling, or delete the stale expression.",
-          "evidence": "@[User::MissingVar] + \" \" + (DT_WSTR, 20)@[User::BatchId]"
+          "evidence": "@[User::MissingVar] + \"***\" + (DT_WSTR, 20)@[User::BatchId]"
         },
         {
           "rule_id": "SSV201",
@@ -681,7 +681,7 @@
             "property": "ProtectionLevel"
           },
           "remediation": "Set ProtectionLevel to a documented value (0-5).",
-          "evidence": "9"
+          "evidence": "ProtectionLevel=9"
         }
       ]
     },

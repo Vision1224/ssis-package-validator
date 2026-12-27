@@ -114,7 +114,8 @@ class ConfigurationTargetRule(Rule):
                 if package.resolve_variable(namespace, name, configuration.scope_path) is None:
                     yield self.finding(
                         package,
-                        f"configuration '{configuration.name}' targets missing variable '{parsed.name}'",
+                        f"configuration '{redact_text(configuration.name)}' targets missing "
+                        f"variable '{redact_text(parsed.name)}'",
                         object_path=configuration.scope_path,
                         property_name="PropertyPath",
                         line=configuration.line,
@@ -128,7 +129,8 @@ class ConfigurationTargetRule(Rule):
                 ):
                     yield self.finding(
                         package,
-                        f"configuration '{configuration.name}' targets missing connection manager '{parsed.name}'",
+                        f"configuration '{redact_text(configuration.name)}' targets missing "
+                        f"connection manager '{redact_text(parsed.name)}'",
                         object_path=configuration.scope_path,
                         property_name="PropertyPath",
                         line=configuration.line,
@@ -139,7 +141,8 @@ class ConfigurationTargetRule(Rule):
                 if package.resolve_executable_reference(parsed.name) is None:
                     yield self.finding(
                         package,
-                        f"configuration '{configuration.name}' targets missing executable '{parsed.name}'",
+                        f"configuration '{redact_text(configuration.name)}' targets missing "
+                        f"executable '{redact_text(parsed.name)}'",
                         object_path=configuration.scope_path,
                         property_name="PropertyPath",
                         line=configuration.line,
@@ -173,8 +176,8 @@ class ConfigurationPropertyRule(Rule):
                     continue
                 yield self.finding(
                     package,
-                    f"configuration '{configuration.name}' targets unknown variable property "
-                    f"'{parsed.property_name}'",
+                    f"configuration '{redact_text(configuration.name)}' targets unknown "
+                    f"variable property '{redact_text(parsed.property_name)}'",
                     object_path=configuration.scope_path,
                     property_name="PropertyPath",
                     line=configuration.line,
@@ -198,8 +201,8 @@ class ConfigurationPropertyRule(Rule):
                     continue
                 yield self.finding(
                     package,
-                    f"configuration '{configuration.name}' targets unknown connection property "
-                    f"'{parsed.property_name}'",
+                    f"configuration '{redact_text(configuration.name)}' targets unknown "
+                    f"connection property '{redact_text(parsed.property_name)}'",
                     object_path=configuration.scope_path,
                     property_name="PropertyPath",
                     line=configuration.line,
@@ -236,7 +239,8 @@ class EmptyConfigurationRule(Rule):
                 continue
             yield self.finding(
                 package,
-                f"configuration '{configuration.name}' is incomplete: {'; '.join(problems)}",
+                f"configuration '{redact_text(configuration.name)}' is incomplete: "
+                f"{'; '.join(problems)}",
                 object_path=configuration.scope_path,
                 line=configuration.line,
                 evidence=redact_text(configuration.name or "unnamed configuration"),
@@ -264,7 +268,8 @@ class ConfigurationTypeRule(Rule):
                 continue
             yield self.finding(
                 package,
-                f"configuration '{configuration.name}' uses unknown ConfigurationType '{config_type}'",
+                f"configuration '{redact_text(configuration.name)}' uses unknown "
+                f"ConfigurationType '{redact_text(config_type)}'",
                 object_path=configuration.scope_path,
                 line=configuration.line,
                 evidence=redact_text(config_type),
@@ -296,7 +301,7 @@ class ConfigurationPathFormatRule(Rule):
                 continue
             yield self.finding(
                 package,
-                f"configuration '{configuration.name}' uses an unrecognised property path",
+                f"configuration '{redact_text(configuration.name)}' uses an unrecognised property path",
                 object_path=configuration.scope_path,
                 line=configuration.line,
                 evidence=redact_text(path),
@@ -324,12 +329,13 @@ class ProtectionLevelRule(Rule):
             return
         if raw.isdigit() and int(raw) in PROTECTION_LEVEL_NAMES:
             return
+        safe_raw = redact_text(raw)
         yield self.finding(
             package,
-            f"ProtectionLevel '{raw}' is not a documented value",
+            f"ProtectionLevel '{safe_raw}' is not a documented value",
             object_path=package.name or "",
             property_name="ProtectionLevel",
-            evidence=raw,
+            evidence=f"ProtectionLevel={safe_raw}",
         )
 
 
@@ -452,12 +458,12 @@ class DontSaveSensitiveRule(Rule):
                 continue
             yield self.finding(
                 package,
-                f"connection manager '{connection.name}' has secret values that "
+                f"connection manager '{redact_text(connection.name)}' has secret values that "
                 "DontSaveSensitive will strip",
                 object_path=connection.scope_path,
                 property_name="ConnectionString",
                 line=connection.line,
-                evidence=f"secret keys: {', '.join(sorted(set(keys)))}",
+                evidence=f"secret keys: {redact_text(', '.join(sorted(set(keys))))}",
             )
 
 
@@ -487,8 +493,8 @@ class SecretConfigurationRule(Rule):
                 continue
             yield self.finding(
                 package,
-                f"configuration '{configuration.name}' writes secret property "
-                f"'{parsed.property_name}' into a plaintext source",
+                f"configuration '{redact_text(configuration.name)}' writes secret property "
+                f"'{redact_text(parsed.property_name)}' into a plaintext source",
                 object_path=configuration.scope_path,
                 line=configuration.line,
                 evidence=redact_text(configuration.property_path),

@@ -17,6 +17,7 @@ from ..redaction import (
     is_secret_key,
     redact_connection_string,
     redact_sql,
+    redact_text,
     split_connection_string,
 )
 from .base import Rule, RuleMeta, register
@@ -73,11 +74,12 @@ class PlaintextSecretRule(Rule):
                 continue
             yield self.finding(
                 package,
-                f"connection manager '{connection.name}' stores {len(keys)} secret value(s) in plaintext",
+                f"connection manager '{redact_text(connection.name)}' stores "
+                f"{len(keys)} secret value(s) in plaintext",
                 object_path=connection.scope_path,
                 property_name="ConnectionString",
                 line=connection.line,
-                evidence=f"secret keys: {', '.join(sorted(set(keys)))}; value={MASK}",
+                evidence=f"secret keys: {redact_text(', '.join(sorted(set(keys))))}; value={MASK}",
             )
 
 
@@ -107,12 +109,12 @@ class UnmarkedSensitivePropertyRule(Rule):
                     continue
                 yield self.finding(
                     package,
-                    f"property '{key}' on connection manager '{connection.name}' holds a "
-                    "secret but is not marked Sensitive",
+                    f"property '{redact_text(key)}' on connection manager "
+                    f"'{redact_text(connection.name)}' holds a secret but is not marked Sensitive",
                     object_path=connection.scope_path,
                     property_name=key,
                     line=connection.line,
-                    evidence=f"key={key}; value={MASK}",
+                    evidence=f"key={redact_text(key)}; value={MASK}",
                 )
 
         for executable in package.executables:
@@ -125,11 +127,12 @@ class UnmarkedSensitivePropertyRule(Rule):
                     continue
                 yield self.finding(
                     package,
-                    f"property '{key}' on '{executable.path}' holds a secret but is not marked Sensitive",
+                    f"property '{redact_text(key)}' on '{redact_text(executable.path)}' holds a "
+                    "secret but is not marked Sensitive",
                     object_path=executable.path,
                     property_name=key,
                     line=executable.line,
-                    evidence=f"key={key}; value={MASK}",
+                    evidence=f"key={redact_text(key)}; value={MASK}",
                 )
 
     @staticmethod
@@ -180,7 +183,7 @@ class SqlCredentialRule(Rule):
                     continue
                 yield self.finding(
                     package,
-                    f"command property '{key}' embeds a credential literal",
+                    f"command property '{redact_text(key)}' embeds a credential literal",
                     object_path=executable.path,
                     property_name=key,
                     line=executable.line,
@@ -219,7 +222,7 @@ class RedactedConnectionUniformRule(Rule):
                 continue
             yield self.finding(
                 package,
-                f"connection manager '{connection.name}' authenticates with a SQL user id",
+                f"connection manager '{redact_text(connection.name)}' authenticates with a SQL user id",
                 object_path=connection.scope_path,
                 property_name="ConnectionString",
                 line=connection.line,

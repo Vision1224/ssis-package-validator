@@ -78,7 +78,8 @@ class UndefinedVariableRule(Rule):
                 reported.add(key)
                 yield self.finding(
                     package,
-                    f"expression references package parameter '${namespace}::{name}' which is not declared",
+                    f"expression references package parameter "
+                    f"'${redact_text(namespace)}::{redact_text(name)}' which is not declared",
                     object_path=record.owner_path,
                     property_name=record.property_name,
                     line=record.line,
@@ -93,7 +94,7 @@ class UndefinedVariableRule(Rule):
                 reported.add(key)
                 yield self.finding(
                     package,
-                    f"expression references unknown system variable 'System::{name}'",
+                    f"expression references unknown system variable 'System::{redact_text(name)}'",
                     object_path=record.owner_path,
                     property_name=record.property_name,
                     line=record.line,
@@ -105,7 +106,8 @@ class UndefinedVariableRule(Rule):
             reported.add(key)
             yield self.finding(
                 package,
-                f"expression references variable '{namespace}::{name}' which is not defined in scope",
+                f"expression references variable "
+                f"'{redact_text(namespace)}::{redact_text(name)}' which is not defined in scope",
                 object_path=record.owner_path,
                 property_name=record.property_name,
                 line=record.line,
@@ -139,7 +141,8 @@ class ProjectParameterRule(Rule):
             reported.add(name.lower())
             yield self.finding(
                 package,
-                f"project parameter '$Project::{name}' is declared outside the package and was not verified",
+                f"project parameter '$Project::{redact_text(name)}' is declared outside "
+                "the package and was not verified",
                 object_path=record.owner_path,
                 property_name=record.property_name,
                 line=record.line,
@@ -166,9 +169,9 @@ class BrokenPrecedenceRule(Rule):
         for constraint in package.constraints:
             missing: List[str] = []
             if constraint.from_ref and constraint.from_path is None:
-                missing.append(f"from '{constraint.from_ref}'")
+                missing.append(f"from '{redact_text(constraint.from_ref)}'")
             if constraint.to_ref and constraint.to_path is None:
-                missing.append(f"to '{constraint.to_ref}'")
+                missing.append(f"to '{redact_text(constraint.to_ref)}'")
             if not missing:
                 continue
             yield self.finding(
@@ -209,7 +212,7 @@ class PrecedenceWithoutConditionRule(Rule):
                     "but defines no expression",
                     object_path=constraint.container_path,
                     line=constraint.line,
-                    evidence=constraint.name or "unnamed constraint",
+                    evidence=redact_text(constraint.name) or "unnamed constraint",
                 )
 
 
@@ -233,10 +236,10 @@ class SelfReferenceRule(Rule):
                 if constraint.from_path.lower() == constraint.to_path.lower():
                     yield self.finding(
                         package,
-                        f"precedence constraint links '{constraint.to_path}' to itself",
+                        f"precedence constraint links '{redact_text(constraint.to_path)}' to itself",
                         object_path=constraint.container_path,
                         line=constraint.line,
-                        evidence=constraint.name or "unnamed constraint",
+                        evidence=redact_text(constraint.name) or "unnamed constraint",
                     )
 
 
@@ -266,11 +269,12 @@ class CyclicPrecedenceRule(Rule):
         for index, cycle in enumerate(self._find_cycles(graph)):
             if index >= self._MAX_CYCLES:
                 break
+            path = redact_text(" -> ".join(cycle + [cycle[0]]))
             yield self.finding(
                 package,
-                "control flow cycle: " + " -> ".join(cycle + [cycle[0]]),
+                "control flow cycle: " + path,
                 object_path=cycle[0],
-                evidence=" -> ".join(cycle + [cycle[0]]),
+                evidence=path,
             )
 
     @staticmethod
@@ -343,7 +347,7 @@ class UnusedVariableRule(Rule):
                 continue
             yield self.finding(
                 package,
-                f"variable '{variable.qualified_name}' is never referenced",
+                f"variable '{redact_text(variable.qualified_name)}' is never referenced",
                 object_path=variable.scope_path,
                 property_name="ObjectName",
                 line=variable.line,
@@ -387,8 +391,8 @@ class DisconnectedTaskRule(Rule):
                 continue
             yield self.finding(
                 package,
-                f"task '{executable.name}' has no incoming or outgoing precedence constraint",
+                f"task '{redact_text(executable.name)}' has no incoming or outgoing precedence constraint",
                 object_path=executable.path,
                 line=executable.line,
-                evidence=executable.short_type or "task",
+                evidence=redact_text(executable.short_type) or "task",
             )

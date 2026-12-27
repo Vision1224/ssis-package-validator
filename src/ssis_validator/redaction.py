@@ -37,12 +37,34 @@ SECRET_KEY_TOKENS: Tuple[str, ...] = (
 )
 
 _SQL_SECRET_PATTERNS = (
-    re.compile(r"(?i)\b(password|passwd|pwd)\s*=\s*'(?:[^']|'')*'"),
-    re.compile(r"(?i)\b(password|passwd|pwd)\s*=\s*\"(?:[^\"]|\"\")*\""),
-    re.compile(r"(?i)\b(password|passwd|pwd)\s*=\s*[^;\s,)]+"),
+    re.compile(
+        r"(?i)(?<![A-Za-z0-9_])(@?[\w.]*password|passwd|pwd)\s*=\s*"
+        r"(?:N?'(?:[^']|'')*'|\"(?:[^\"]|\"\")*\"|[^;\s,)]+)"
+    ),
     re.compile(r"(?i)\b(identified\s+by)\s+(?:'[^']*'|\S+)"),
     re.compile(r"(?i)\b(access\s+key|account\s+key)\s*=\s*[^;\s]+"),
 )
+
+#: Stored procedures whose arguments are credentials.
+_SQL_CREDENTIAL_PROCEDURE_PATTERN = re.compile(
+    r"(?i)\b(?:sp_addlogin|sp_password|sp_addlinkedsrvlogin)\b"
+)
+
+_SQL_SINGLE_QUOTED_PATTERN = re.compile(r"(?s)N?'(?:[^']|'')*'")
+_SQL_DOUBLE_QUOTED_PATTERN = re.compile(r'(?s)"(?:[^"]|"")*"')
+
+
+def _mask_single_quoted(match: "re.Match[str]") -> str:
+    raw = match.group(0)
+    prefix = raw[0] if raw[:1] in {"N", "n"} else ""
+    return f"{prefix}'{MASK}'"
+
+
+def _mask_quoted_literals(text: str) -> str:
+    """Mask every quoted SQL literal; credential evidence must not echo values."""
+
+    masked = _SQL_SINGLE_QUOTED_PATTERN.sub(_mask_single_quoted, text)
+    return _SQL_DOUBLE_QUOTED_PATTERN.sub(f'"{MASK}"', masked)
 
 
 def normalize_key(name: str) -> str:
@@ -155,32 +177,36 @@ def redact_connection_string(connection_string: Optional[str], *, max_length: in
     return result
 
 
-def redact_sql(text: Optional[str], *, max_length: int = 200) -> str:
-    """Mask credential literals inside SQL/command text."""
-
-    if not text:
-        return ""
+def _redact_assignments(text: str) -> str:
     redacted = text
     for pattern in _SQL_SECRET_PATTERNS:
         redacted = pattern.sub(lambda match: f"{match.group(1)}={MASK}", redacted)
-    redacted = " ".join(redacted.split())
+    return redacted
+
+
+def _finish(text: str, max_length: int) -> str:
+    redacted = " ".join(text.split())
     if len(redacted) > max_length:
         redacted = redacted[: max_length - 3] + "..."
     return redacted
+
+
+def redact_sql(text: Optional[str], *, max_length: int = 200) -> str:
+    """Mask every quoted literal and credential assignment in SQL/command text."""
+
+    if not text:
+        return ""
+    redacted = _redact_assignments(_mask_quoted_literals(text))
+    return _finish(redacted, max_length)
 
 
 def redact_text(text: Optional[str], *, max_length: int = 200) -> str:
-    """Collapse whitespace and mask key=value secrets in free-form text."""
+    """Collapse whitespace, mask quoted literals, and mask key=value secrets."""
 
     if not text:
         return ""
-    redacted = text
-    for pattern in _SQL_SECRET_PATTERNS:
-        redacted = pattern.sub(lambda match: f"{match.group(1)}={MASK}", redacted)
-    redacted = " ".join(redacted.split())
-    if len(redacted) > max_length:
-        redacted = redacted[: max_length - 3] + "..."
-    return redacted
+    redacted = _redact_assignments(_mask_quoted_literals(text))
+    return _finish(redacted, max_length)
 
 
 def contains_credential_literal(text: Optional[str]) -> bool:
@@ -188,6 +214,8 @@ def contains_credential_literal(text: Optional[str]) -> bool:
 
     if not text:
         return False
+    if _SQL_CREDENTIAL_PROCEDURE_PATTERN.search(text):
+        return True
     return any(pattern.search(text) for pattern in _SQL_SECRET_PATTERNS)
 
 

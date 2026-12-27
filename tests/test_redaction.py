@@ -83,6 +83,23 @@ def test_sql_credential_literals_are_detected_and_masked(sql):
     assert "Hunter2" not in masked
 
 
+@pytest.mark.parametrize(
+    "sql",
+    [
+        "EXEC sp_addlogin 'x', 'LEAKME1xyz'",
+        "EXEC sp_addlogin 'x', 'LEAKME2xyz'; SELECT 1 WHERE pwd = 'other'",
+        "ALTER LOGIN b WITH PASSWORD = N'LEAKME4xyz' OLD_PASSWORD = N'LEAKME5xyz'",
+        "EXEC sp_password 'LEAKME6xyz', 'LEAKME7xyz'",
+        "EXEC sp_addlinkedsrvlogin @rmtsrvname='s', @rmtuser='u', "
+        "@rmtpassword='LEAKME8xyz'; SELECT 1 WHERE password='z'",
+    ],
+)
+def test_credential_statements_mask_every_literal(sql):
+    assert contains_credential_literal(sql)
+    assert "LEAKME" not in redact_sql(sql)
+    assert "LEAKME" not in redact_text(sql)
+
+
 def test_sql_without_credentials_is_untouched():
     sql = "SELECT 1 FROM dbo.Staging WHERE BatchId = 7"
     assert not contains_credential_literal(sql)

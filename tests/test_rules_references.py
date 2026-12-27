@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+
 from support import (
     analyze_xml,
     connection_manager,
@@ -30,6 +32,22 @@ def test_defined_variable_is_clean(tmp_path):
         tmp_path,
     )
     assert rule_id_set(report) == set()
+
+
+def test_expression_evidence_masks_quoted_literals(tmp_path):
+    report = analyze_xml(
+        make_package(
+            variables=[
+                variable(
+                    "Calc",
+                    extra=expression("Expression", '@[User::Missing] + "LEAKEXPR"'),
+                )
+            ]
+        ),
+        tmp_path,
+    )
+    assert "SSV201" in rule_id_set(report)
+    assert "LEAKEXPR" not in json.dumps(report.to_dict())
 
 
 def test_undefined_user_variable(tmp_path):

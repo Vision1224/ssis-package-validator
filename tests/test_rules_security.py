@@ -3,16 +3,36 @@
 from __future__ import annotations
 
 import json
+from xml.sax.saxutils import quoteattr
 
+import pytest
+
+from ssis_validator.report import render_text
 from ssis_validator.rules.security import looks_encrypted
 from support import (
     analyze_xml,
     connection_manager,
     findings_named,
+    guid,
     make_package,
     rule_id_set,
     task,
+    variable,
 )
+
+
+def sql_task(statement: str) -> str:
+    return (
+        f'<DTS:Executable DTS:ExecutableType="Microsoft.ExecuteSQLTask" '
+        f'DTS:ObjectName="Run SQL" DTS:DTSID={quoteattr(guid())}>'
+        '<DTS:Property DTS:Name="Description">Runs SQL.</DTS:Property>'
+        '<DTS:Property DTS:Name="FailPackageOnFailure">1</DTS:Property>'
+        "<DTS:ObjectData>"
+        '<SQLTask:SqlTaskData xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" '
+        f"SQLTask:SqlStatementSource={quoteattr(statement)} />"
+        "</DTS:ObjectData>"
+        "</DTS:Executable>"
+    )
 
 
 def test_plaintext_password_in_connection_string(tmp_path):
@@ -169,6 +189,48 @@ def test_sql_command_with_credential_literal(tmp_path):
     )
     assert rule_id_set(report) == {"SSV603"}
     assert "Hunter2" not in json.dumps(report.to_dict())
+
+
+@pytest.mark.parametrize(
+    "statement",
+    [
+        "EXEC sp_addlogin 'x', 'LEAKME1xyz'",
+        "EXEC sp_addlogin 'x', 'LEAKME2xyz'; SELECT 1 WHERE pwd = 'other'",
+        "ALTER LOGIN b WITH PASSWORD = N'LEAKME4xyz' OLD_PASSWORD = N'LEAKME5xyz'",
+        "EXEC sp_password 'LEAKME6xyz', 'LEAKME7xyz'",
+        "EXEC sp_addlinkedsrvlogin @rmtsrvname='s', @rmtuser='u', "
+        "@rmtpassword='LEAKME8xyz'; SELECT 1 WHERE password='z'",
+    ],
+)
+def test_sql_task_credential_forms_are_flagged_without_leaking(tmp_path, statement):
+    report = analyze_xml(
+        make_package(protection_level=None, executables=[sql_task(statement)]),
+        tmp_path,
+    )
+    assert "SSV603" in rule_id_set(report)
+    payload = json.dumps(report.to_dict())
+    text = render_text(report, color=False)
+    assert "LEAKME" not in payload
+    assert "LEAKME" not in text
+
+
+def test_variable_values_and_configuration_sources_are_not_emitted(tmp_path):
+    report = analyze_xml(
+        make_package(
+            variables=[variable("Pwd", value="LEAKVAR")],
+            configurations=[
+                '<DTS:Configuration DTS:ObjectName="Cfg" DTS:ConfigurationType="1" '
+                'DTS:ConfigurationString="LEAKCFG" />'
+            ],
+        ),
+        tmp_path,
+    )
+    payload = json.dumps(report.to_dict())
+    text = render_text(report, color=False)
+    assert "LEAKVAR" not in payload
+    assert "LEAKCFG" not in payload
+    assert "LEAKVAR" not in text
+    assert "LEAKCFG" not in text
 
 
 def test_sql_command_without_credentials_is_clean(tmp_path):

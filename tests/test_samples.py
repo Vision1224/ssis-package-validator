@@ -11,6 +11,7 @@ import json
 import os
 
 from ssis_validator.engine import AnalysisOptions, analyze
+from ssis_validator.report import render_text
 from ssis_validator.rules import rule_metadata
 
 EXPECTED = {
@@ -115,8 +116,10 @@ def test_samples_never_leak_secret_values(samples_dir):
     forbidden = ["SuperSecret!2024", "Hunter2!", "TopSecret"]
     report = analyze([samples_dir], AnalysisOptions(fail_on=None))
     payload = json.dumps(report.to_dict(), ensure_ascii=False)
+    text = render_text(report, color=False)
     for needle in forbidden:
         assert needle not in payload, needle
+        assert needle not in text, needle
 
 
 def test_findings_carry_locations_and_remediation(samples_dir):
