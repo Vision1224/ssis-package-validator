@@ -215,18 +215,17 @@ class EmptyConfigurationRule(Rule):
         severity=Severity.WARNING,
         category="configuration",
         description=(
-            "An entry without a property path never applies anything. Source-backed "
-            "entries (XML file, environment variable, registry, SQL Server table) "
-            "also need a non-empty source location."
+            "Source-backed entries (XML file, environment variable, registry, SQL "
+            "Server table) need a non-empty source location. SSDT stores the "
+            "individual property paths in the external source, not in the .dtsx, "
+            "so an absent PropertyPath alone is not a defect."
         ),
-        remediation="Fill in the property path and the configuration source, or remove the entry.",
+        remediation="Fill in the configuration source, or remove the entry.",
     )
 
     def check(self, package: SsisPackage) -> Iterable[Finding]:
         for configuration in package.configurations:
             problems = []
-            if not (configuration.property_path or "").strip():
-                problems.append("property path is empty")
             config_type = (configuration.config_type or "").strip()
             if (
                 config_type in SOURCE_CONFIGURATION_TYPES

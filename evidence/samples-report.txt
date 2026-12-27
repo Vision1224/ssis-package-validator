@@ -59,14 +59,14 @@ FAIL samples/broken_references.dtsx  (Broken_References)  [1 info, 2 warning, 7 
           at Broken_References line 71
           evidence: Load -> Ghost
           fix: Recreate the precedence constraint between existing tasks.
-  ERROR   SSV203  Precedence constraint has no usable condition
-          precedence constraint has neither a value nor an expression
+  ERROR   SSV203  Expression-based precedence constraint has no expression
+          precedence constraint uses expression evaluation (operation 1) but defines no expression
           at Broken_References line 83
           evidence: Loop A -> Cleanup
-          fix: Set the constraint value and/or expression in the precedence constraint editor.
+          fix: Add the expression in the precedence constraint editor or switch back to a constraint value.
   ERROR   SSV206  Precedence constraint links a task to itself
           precedence constraint links 'Broken_References\Load' to itself
-          at Broken_References line 85
+          at Broken_References line 87
           evidence: Self
           fix: Delete the self-referencing constraint and reconnect the intended tasks.
   ERROR   SSV207  Precedence constraints form a cycle
@@ -130,7 +130,7 @@ FAIL samples/configuration_errors.dtsx  (Configuration_Errors)  [1 info, 3 warni
           configuration 'TableConfig' is incomplete: configuration source is empty
           at Configuration_Errors line 39
           evidence: TableConfig
-          fix: Fill in the property path and the configuration source, or remove the entry.
+          fix: Fill in the configuration source, or remove the entry.
   WARNING SSV407  Configuration filter is required but missing
           package uses parent-package/table configurations but declares no ConfigurationFilter
           at Configuration_Errors
@@ -252,28 +252,28 @@ FAIL samples/not_a_package.dtsx  [1 error]
 FAIL samples/security_issues.dtsx  (Security_Issues)  [1 info, 2 warning, 2 error]
   ERROR   SSV601  Connection string contains a plaintext secret
           connection manager 'CM_LegacySql' stores 1 secret value(s) in plaintext
-          at Security_Issues line 15
+          at Package line 16
           evidence: secret keys: Password; value=***
           fix: Remove the credential from the connection string and supply it through a secure configuration (SQL configuration table with encryption, or a secret store) at runtime.
   ERROR   SSV602  Secret-valued property is not marked sensitive
           property 'Password' on connection manager 'CM_LegacySql' holds a secret but is not marked Sensitive
-          at Security_Issues line 15
+          at Package line 16
           evidence: key=Password; value=***
           fix: Mark the property sensitive in the designer, or move the value to a secure configuration.
   WARNING SSV408  Connection strings contain secrets that will not be saved
           connection manager 'CM_LegacySql' has secret values that DontSaveSensitive will strip
-          at Security_Issues line 15
+          at Package line 16
           evidence: secret keys: Password
           fix: Supply credentials from a configuration, or use a protection level that persists them securely.
   WARNING SSV603  SQL command embeds a credential literal
           command property 'SqlStatementSource' embeds a credential literal
-          at Security_Issues\Load Sales line 27
+          at Package\Load Sales line 40
           evidence: CREATE LOGIN etl_runner WITH PASSWORD=***;
           fix: Use integrated authentication, a parameterized command, or a secret store lookup.
   INFO    SSV605  Connection string uses SQL authentication
           connection manager 'CM_LegacySql' authenticates with a SQL user id
-          at Security_Issues line 15
-          evidence: Data Source=sql01;Initial Catalog=Sales;Provider=SQLNCLI11.1;User ID=etl_runner;Password=***
+          at Package line 16
+          evidence: Data Source=sql01;Initial Catalog=Sales;Provider=SQLNCLI11.1;User ID=etl_runner;Password=***;Auto Translate=False
           fix: Prefer Integrated Security=SSPI where possible; otherwise supply the credential from a secure configuration.
 
 FAIL samples/structural_issues.dtsx  (Package)  [1 info, 1 warning, 5 error]

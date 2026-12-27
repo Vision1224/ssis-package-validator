@@ -184,33 +184,24 @@ class BrokenPrecedenceRule(Rule):
 class PrecedenceWithoutConditionRule(Rule):
     meta = RuleMeta(
         rule_id="SSV203",
-        title="Precedence constraint has no usable condition",
+        title="Expression-based precedence constraint has no expression",
         severity=Severity.ERROR,
         category="references",
         description=(
-            "A precedence constraint must carry a completion value (Success/"
-            "Failure/Completion) or an expression when its evaluation operation is "
-            "expression-based. Without either, the control flow is undefined."
+            "When a precedence constraint uses expression evaluation "
+            "(Expression, ExpressionAndConstraint, or ExpressionOrConstraint), the "
+            "expression is mandatory. SSDT omits the Value attribute for the "
+            "default Success constraint, so an absent Value alone is not a defect."
         ),
-        remediation="Set the constraint value and/or expression in the precedence constraint editor.",
+        remediation="Add the expression in the precedence constraint editor or switch back to a constraint value.",
     )
 
     _EXPRESSION_OPERATIONS = {"1", "2", "3"}
 
     def check(self, package: SsisPackage) -> Iterable[Finding]:
         for constraint in package.constraints:
-            value = (constraint.value or "").strip()
             expression = (constraint.expression or "").strip()
             operation = (constraint.evaluation_operation or "").strip()
-            if not value and not expression:
-                yield self.finding(
-                    package,
-                    "precedence constraint has neither a value nor an expression",
-                    object_path=constraint.container_path,
-                    line=constraint.line,
-                    evidence=constraint.name or "unnamed constraint",
-                )
-                continue
             if operation in self._EXPRESSION_OPERATIONS and not expression:
                 yield self.finding(
                     package,
@@ -341,6 +332,10 @@ class UnusedVariableRule(Rule):
         corpus = _property_corpus(package)
 
         for variable in package.variables:
+            if variable.namespace.lower() == "system":
+                # System variables (for example an event handler's Propagate) are
+                # supplied by the runtime and are not maintainer clutter.
+                continue
             key = (variable.namespace.lower(), variable.name.lower())
             if key in referenced:
                 continue
@@ -372,10 +367,11 @@ class DisconnectedTaskRule(Rule):
     )
 
     def check(self, package: SsisPackage) -> Iterable[Finding]:
+        root_path = package.executables[0].path if package.executables else (package.name or "")
         tasks = [
             executable
             for executable in package.tasks
-            if executable.parent_path and executable.parent_path == (package.name or "")
+            if executable.parent_path and executable.parent_path == root_path
         ]
         if len(tasks) < 2:
             return

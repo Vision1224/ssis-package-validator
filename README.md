@@ -4,7 +4,7 @@ Static analysis for SSIS `.dtsx` packages: configuration errors, broken
 references, duplicate identifiers, secret exposure, and actionable warnings —
 before the package reaches a server.
 
-Python 3.9–3.13 · zero runtime dependencies · MIT · 53 rules · 320 tests
+Python 3.9–3.13 · zero runtime dependencies · MIT · 53 rules · 334 tests
 
 An SSIS package is an XML document that describes a workflow: executables,
 connection managers, variables, precedence constraints, and configuration
@@ -109,7 +109,7 @@ catalog, is in [`docs/RULES.md`](docs/RULES.md).
 | `SSV1xx` connections | Duplicate names/ids, missing provider, missing connection string, unused manager, task pointing at a manager that does not exist, shared connection strings |
 | `SSV2xx` references | Undefined `@[User::…]`, unknown system variables, missing package parameters, precedence constraint to a ghost task, unreachable tasks, self-links, cycles |
 | `SSV3xx` duplicates | Duplicate executable DTSIDs and names, sibling names differing only by case, duplicate variables, duplicate constraint ids, missing DTSID |
-| `SSV4xx` configuration | Configuration path pointing at a variable/connection/executable that does not exist, unknown property, empty path or source, unknown configuration type, `EncryptSensitiveWithPassword` without a password, `UserKey` protection, invalid protection level |
+| `SSV4xx` configuration | Configuration path pointing at a variable/connection/executable that does not exist, unknown property, empty source, unknown configuration type, `EncryptSensitiveWithPassword` without a password, `UserKey` protection, invalid protection level |
 | `SSV5xx` maintainability | Missing descriptions, disabled tasks, logging off, no failure path, empty data flow, no package description, no event handlers |
 | `SSV6xx` secrets | Plaintext password in a connection string, secret property not marked `Sensitive`, credential literals in SQL commands, plaintext config writing a secret, SQL authentication instead of integrated security |
 
@@ -190,7 +190,7 @@ Everything below is reproducible from a clean checkout with the standard
 library plus `pytest`.
 
 ```bash
-python3 -m pytest -q                                   # 320 passed, 95% coverage
+python3 -m pytest -q                                   # 334 passed, 95% coverage
 python3 scripts/verify_release.py --clean-checkout     # installed-wheel release proof
 python3 scripts/generate_evidence.py                   # rebuilds evidence/
 python3 scripts/render_rules_doc.py                    # rebuilds docs/RULES.md
@@ -222,6 +222,11 @@ against the synthetic corpus before a revision is tagged.
   matched on local names, so `DTS:`-prefixed, default-namespaced, or bare
   `Executable` roots all parse. A document whose root is not a package is
   reported as `SSV004` instead of crashing.
+* **The SSDT save shape is understood.** Connection strings are read from the
+  nested `DTS:ObjectData` provider element, Execute SQL state from
+  `SQLTask:SqlTaskData` attributes, Data Flow connection use from nested
+  `<connection>` elements, and object paths from `DTS:refId`. The older
+  `DTS:Property` form still parses.
 * **Scope resolution mirrors the runtime.** A task-local connection manager
   shadows a package-level one; variables resolve innermost scope first.
 * **Rules are pure functions of the parsed model.** No rule reads the disk, so
@@ -246,8 +251,9 @@ The release-specific boundaries are listed in full in
 * Protection-level findings describe configuration state; the tool does not
   attempt to prove that a blob is decryptable.
 * Line numbers come from `expat` and are best-effort, not a full XML source map.
-* The committed corpus is synthetic; it isolates rules rather than claiming to
-  cover every real-world SSIS dialect.
+* The committed corpus is synthetic; `valid_package` and `security_issues` use
+  the PackageFormatVersion 8 shape SSDT writes, but the corpus still isolates
+  rules rather than claiming to cover every real-world SSIS dialect.
 * CI exercises Ubuntu only. The code is pure Python, but Windows and macOS are
   not part of the verified matrix.
 
@@ -269,7 +275,7 @@ src/ssis_validator/        package (parser, rules, engine, report, CLI)
   package.py               .dtsx object model and tolerant parser
   redaction.py             secret detection and masking
   rules/                   one module per rule family
-tests/                     320 tests (unit, CLI, schema, golden samples, release)
+tests/                     334 tests (unit, CLI, schema, golden samples, release)
 samples/                   14 synthetic packages, one concern each
 schemas/                   JSON Schema for the report
 docs/                      rules, architecture, security, CI, acceptance, release

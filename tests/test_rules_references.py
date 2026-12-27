@@ -110,7 +110,9 @@ def test_broken_precedence_reference(tmp_path):
     assert rule_id_set(report) == {"SSV202"}
 
 
-def test_precedence_without_condition(tmp_path):
+def test_precedence_without_explicit_value_defaults_to_success(tmp_path):
+    # SSDT omits DTS:Value for the default Success constraint, so the absence of
+    # a value is not by itself a defect.
     report = analyze_xml(
         make_package(
             executables=[task("Task 1"), task("Task 2")],
@@ -125,7 +127,7 @@ def test_precedence_without_condition(tmp_path):
         ),
         tmp_path,
     )
-    assert rule_id_set(report) == {"SSV203"}
+    assert rule_id_set(report) == set()
 
 
 def test_expression_operation_requires_expression(tmp_path):

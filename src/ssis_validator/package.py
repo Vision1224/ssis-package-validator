@@ -17,7 +17,7 @@ from __future__ import annotations
 import re
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
-from typing import Dict, Iterable, Iterator, List, Optional
+from typing import Dict, Iterable, Iterator, List, Optional, Set
 
 from .errors import PackageParseError
 from .models import PackageStats
@@ -57,6 +57,7 @@ KNOWN_EXECUTABLE_TYPES = {
     "microsoft.package",
     "microsoft.pipeline",
     "microsoft.executesqltask",
+    "microsoft.executepackagetask",
     "microsoft.scripttask",
     "microsoft.filesystemtask",
     "microsoft.sendmailtask",
@@ -194,6 +195,59 @@ def get_property_expressions(element: ET.Element) -> Dict[str, str]:
             for grandchild in child:
                 consume(grandchild)
     return expressions
+
+
+def get_object_data_attributes(element: ET.Element) -> Dict[str, str]:
+    """Attributes carried by a task's ``DTS:ObjectData`` payload.
+
+    SSDT stores Execute SQL task state as attributes on ``SQLTask:SqlTaskData``
+    rather than as ``DTS:Property`` children.  Only task-data payloads are
+    collected so unrelated pipeline attributes cannot masquerade as task
+    properties.
+    """
+
+    def named_attributes(node: ET.Element) -> Dict[str, str]:
+        return {
+            local_name(key): (value or "")
+            for key, value in node.attrib.items()
+        }
+
+    attributes: Dict[str, str] = {}
+    for object_data in child_elements(element, "ObjectData"):
+        for child in object_data:
+            attributes.update(named_attributes(child))
+            for node in child.iter():
+                if local_name(node.tag).lower().endswith("taskdata"):
+                    attributes.update(named_attributes(node))
+    return attributes
+
+
+def get_object_data_connection_string(element: ET.Element) -> str:
+    """Read ``DTS:ConnectionString`` from the provider object inside ObjectData."""
+
+    for object_data in child_elements(element, "ObjectData"):
+        for node in object_data.iter():
+            if local_name(node.tag).lower() not in {"connectionmanager", "connection"}:
+                continue
+            value = _attr_map(node).get("connectionstring")
+            if value:
+                return value
+    return ""
+
+
+def get_variable_value(element: ET.Element) -> tuple:
+    """Return ``(value, data_type)`` from a real ``DTS:VariableValue`` child."""
+
+    for child in child_elements(element, "VariableValue"):
+        return (child.text or "").strip(), get_attr(child, "DataType")
+    return None, None
+
+
+def is_project_connection_reference(value: Optional[str]) -> bool:
+    """True for refs that resolve in the .ispac project, not inside the package."""
+
+    lowered = (value or "").lower()
+    return "project.connectionmanagers[" in lowered or "project\\connectionmanagers[" in lowered
 
 
 def is_guid(value: Optional[str]) -> bool:
@@ -339,6 +393,7 @@ class Executable:
     properties: Dict[str, str]
     expressions: Dict[str, str]
     connection_refs: List[ConnectionRef]
+    object_data_attributes: Dict[str, str] = field(default_factory=dict)
     is_package: bool = False
     has_object_data: bool = False
     pipeline_component_count: Optional[int] = None
@@ -402,6 +457,8 @@ class SsisPackage:
     constraints: List[PrecedenceConstraint] = field(default_factory=list)
     configurations: List[PackageConfiguration] = field(default_factory=list)
     event_handlers: List[str] = field(default_factory=list)
+    project_connection_names: Set[str] = field(default_factory=set)
+    project_connection_ids: Set[str] = field(default_factory=set)
     has_logging_options: bool = False
     logging_mode: Optional[str] = None
     configuration_filter: Optional[str] = None
@@ -469,6 +526,13 @@ class SsisPackage:
         ]
         visible.sort(key=lambda connection: order[_normalize_path(connection.scope_path)])
         return visible
+
+    def is_project_connection(self, ref: ConnectionRef) -> bool:
+        if ref.name and ref.name.lower() in self.project_connection_names:
+            return True
+        if ref.object_id and ref.object_id.lower() in self.project_connection_ids:
+            return True
+        return False
 
     def resolve_connection(
         self, ref: ConnectionRef
@@ -590,6 +654,8 @@ class _PackageParser:
         self.constraints: List[PrecedenceConstraint] = []
         self.configurations: List[PackageConfiguration] = []
         self.event_handlers: List[str] = []
+        self.project_connection_names: Set[str] = set()
+        self.project_connection_ids: Set[str] = set()
 
     def parse(self, root: ET.Element) -> SsisPackage:
         if local_name(root.tag).lower() != "executable":
@@ -620,6 +686,8 @@ class _PackageParser:
         package.constraints = self.constraints
         package.configurations = self.configurations
         package.event_handlers = self.event_handlers
+        package.project_connection_names = self.project_connection_names
+        package.project_connection_ids = self.project_connection_ids
         package.stats = self.stats
 
         package.name = (package.executables[0].name if package.executables else None) or _lookup(
@@ -655,7 +723,11 @@ class _PackageParser:
         if not name:
             name = "Package" if is_package else "Unnamed"
 
-        path = name if is_package else f"{parent_path}{BACKSLASH}{name}"
+        declared_ref = (attributes.get("refid") or "").strip()
+        if declared_ref:
+            path = declared_ref
+        else:
+            path = name if is_package else f"{parent_path}{BACKSLASH}{name}"
         object_data = first_child(element, "ObjectData")
         executable = Executable(
             name=name,
@@ -669,6 +741,7 @@ class _PackageParser:
             properties=properties,
             expressions=expressions,
             connection_refs=self._collect_connection_refs(element, path),
+            object_data_attributes=get_object_data_attributes(element),
             is_package=is_package,
             has_object_data=object_data is not None,
             pipeline_component_count=(
@@ -685,7 +758,6 @@ class _PackageParser:
         if is_package:
             self._collect_parameters(element)
             self._collect_configurations(element, path)
-            self._collect_event_handlers(element)
 
         containers = child_elements(element, "Executables")
         for container in containers:
@@ -694,6 +766,7 @@ class _PackageParser:
                     child, parent_path=path, is_package=False, package=package
                 )
 
+        self._collect_event_handlers(element, path)
         self._collect_constraints(element, path)
         return executable
 
@@ -713,6 +786,7 @@ class _PackageParser:
             connection_string = (
                 _lookup(properties, ["ConnectionString"])
                 or attributes.get("connectionstring")
+                or get_object_data_connection_string(candidate)
                 or ""
             )
             self.connections.append(
@@ -754,13 +828,16 @@ class _PackageParser:
                     or _lookup(properties, ["Expression"])
                     or None
                 )
+                value_from_child, type_from_child = get_variable_value(variable)
                 self.variables.append(
                     Variable(
                         name=name,
                         namespace=namespace or "User",
                         dtsid=_lookup(attributes, ["DTSID"]),
-                        value=_lookup(properties, ["Value"]),
-                        data_type=_lookup(properties, ["DataType"]),
+                        value=_lookup(properties, ["Value"]) or value_from_child,
+                        data_type=_lookup(properties, ["DataType"])
+                        or attributes.get("datatype")
+                        or type_from_child,
                         expression=expression,
                         scope_path=scope_path,
                         line=_line(variable),
@@ -771,8 +848,8 @@ class _PackageParser:
                     self.stats.expressions += 1
 
     def _collect_parameters(self, element: ET.Element) -> None:
-        for container in child_elements(element, "Parameters"):
-            for parameter in child_elements(container, "Parameter"):
+        for container in child_elements(element, "Parameters", "PackageParameters"):
+            for parameter in child_elements(container, "Parameter", "PackageParameter"):
                 attributes = _attr_map(parameter)
                 properties = get_properties(parameter)
                 self.parameters.append(
@@ -781,7 +858,8 @@ class _PackageParser:
                         or attributes.get("objectname")
                         or "",
                         data_type=_lookup(properties, ["DataType"]) or attributes.get("datatype"),
-                        value=_lookup(properties, ["Value"]),
+                        value=_lookup(properties, ["Value", "ParameterValue"])
+                        or attributes.get("parametervalue"),
                         scope="package",
                         line=_line(parameter),
                     )
@@ -821,7 +899,7 @@ class _PackageParser:
         )
         self.stats.configurations += 1
 
-    def _collect_event_handlers(self, element: ET.Element) -> None:
+    def _collect_event_handlers(self, element: ET.Element, scope_path: str) -> None:
         for container in child_elements(element, "EventHandlers"):
             for handler in child_elements(container, "EventHandler"):
                 attributes = _attr_map(handler)
@@ -834,6 +912,20 @@ class _PackageParser:
                 )
                 if name:
                     self.event_handlers.append(name)
+                handler_path = (attributes.get("refid") or "").strip() or (
+                    f"{scope_path}.EventHandlers[{name or 'EventHandler'}]"
+                )
+                self._collect_connection_managers(handler, handler_path)
+                self._collect_variables(handler, handler_path)
+                for executables in child_elements(handler, "Executables"):
+                    for child in child_elements(executables, "Executable"):
+                        self._walk_executable(
+                            child,
+                            parent_path=handler_path,
+                            is_package=False,
+                            package=None,  # type: ignore[arg-type]
+                        )
+                self._collect_constraints(handler, handler_path)
 
     def _collect_constraints(self, element: ET.Element, container_path: str) -> None:
         for container in child_elements(element, "PrecedenceConstraints"):
@@ -841,18 +933,21 @@ class _PackageParser:
             for constraint in child_elements(container, "PrecedenceConstraint"):
                 properties = get_properties(constraint)
                 expressions = get_property_expressions(constraint)
+                attributes = _attr_map(constraint)
                 self.constraints.append(
                     PrecedenceConstraint(
                         name=_lookup(properties, ["ObjectName"])
-                        or _attr_map(constraint).get("objectname")
+                        or attributes.get("objectname")
                         or "",
-                        dtsid=_attr_map(constraint).get("dtsid"),
+                        dtsid=attributes.get("dtsid"),
                         from_ref=self._constraint_endpoint(constraint, "from", container_attributes),
                         to_ref=self._constraint_endpoint(constraint, "to", container_attributes),
-                        value=_lookup(properties, ["Value"]),
+                        value=_lookup(properties, ["Value"]) or attributes.get("value"),
                         expression=expressions.get("Expression")
-                        or _lookup(properties, ["Expression"]),
-                        evaluation_operation=_lookup(properties, ["EvaluationOperation"]),
+                        or _lookup(properties, ["Expression"])
+                        or attributes.get("expression"),
+                        evaluation_operation=_lookup(properties, ["EvaluationOperation"])
+                        or attributes.get("evaluationoperation"),
                         container_path=container_path,
                         line=_line(constraint),
                     )
@@ -898,6 +993,18 @@ class _PackageParser:
                 components += 1
         return components if (has_pipeline or components) else 0
 
+    def _record_project_reference(
+        self, raw: Optional[str], object_id: Optional[str] = None
+    ) -> None:
+        match = CONNECTION_REFID_PATTERN.search(raw or "")
+        if match:
+            self.project_connection_names.add(match.group(1).strip().lower())
+        identifier = (object_id or raw or "").strip()
+        if identifier.lower().endswith(":external"):
+            identifier = identifier[: -len(":external")].strip()
+        if is_guid(identifier):
+            self.project_connection_ids.add(identifier.lower())
+
     def _collect_connection_refs(self, element: ET.Element, owner_path: str) -> List[ConnectionRef]:
         refs: List[ConnectionRef] = []
         seen: set = set()
@@ -911,31 +1018,65 @@ class _PackageParser:
 
         properties = get_properties(element)
         attributes = _attr_map(element)
-        for name, value in list(properties.items()) + list(attributes.items()):
+        object_data_attributes = get_object_data_attributes(element)
+        for name, value in (
+            list(properties.items())
+            + list(attributes.items())
+            + list(object_data_attributes.items())
+        ):
             if name.lower() in CAPABILITY_PROPERTY_NAMES or not value.strip():
                 continue
             if name.lower() in CONNECTION_PROPERTY_NAMES:
+                if is_project_connection_reference(value):
+                    self._record_project_reference(value)
+                    continue
                 add(self._make_ref(value, "property", owner_path, name, _line(element)))
 
         # refId attributes anywhere in this executable's own declaration.
         for key, value in element.attrib.items():
-            if local_name(key).lower() == "refid" and "ConnectionManagers[" in value:
-                match = CONNECTION_REFID_PATTERN.search(value)
-                if match:
-                    identifier = match.group(1)
-                    add(self._make_ref(identifier, "refid", owner_path, None, _line(element)))
+            if local_name(key).lower() != "refid" or "ConnectionManagers[" not in value:
+                continue
+            if is_project_connection_reference(value):
+                self._record_project_reference(value)
+                continue
+            match = CONNECTION_REFID_PATTERN.search(value)
+            if match:
+                identifier = match.group(1)
+                add(self._make_ref(identifier, "refid", owner_path, None, _line(element)))
 
         # Nested connection manager declarations that are pure references.
         for candidate in child_elements(element, "ConnectionManager"):
-            if self._is_reference_only(candidate):
-                identifier = _attr_map(candidate).get("refid", "")
-                match = CONNECTION_REFID_PATTERN.search(identifier)
-                if match:
-                    add(
-                        self._make_ref(
-                            match.group(1), "refid", owner_path, None, _line(candidate)
-                        )
+            if not self._is_reference_only(candidate):
+                continue
+            candidate_attributes = _attr_map(candidate)
+            identifier = candidate_attributes.get("refid", "")
+            if is_project_connection_reference(identifier):
+                self._record_project_reference(identifier, candidate_attributes.get("dtsid"))
+                continue
+            match = CONNECTION_REFID_PATTERN.search(identifier)
+            if match:
+                add(
+                    self._make_ref(
+                        match.group(1), "refid", owner_path, None, _line(candidate)
                     )
+                )
+
+        # Data Flow components carry their connection managers as child elements.
+        object_data = first_child(element, "ObjectData")
+        if object_data is not None:
+            for node in object_data.iter():
+                if local_name(node.tag).lower() != "connection":
+                    continue
+                node_attributes = _attr_map(node)
+                ref_id = node_attributes.get("connectionmanagerrefid")
+                manager_id = node_attributes.get("connectionmanagerid")
+                if is_project_connection_reference(ref_id):
+                    self._record_project_reference(ref_id, manager_id)
+                    continue
+                raw = ref_id or manager_id
+                if not raw:
+                    continue
+                add(self._make_ref(raw, "pipeline", owner_path, "Connection", _line(node)))
 
         return refs
 
@@ -948,6 +1089,8 @@ class _PackageParser:
         line: Optional[int],
     ) -> ConnectionRef:
         identifier = raw.strip()
+        if identifier.lower().endswith(":external"):
+            identifier = identifier[: -len(":external")].strip()
         match = CONNECTION_REFID_PATTERN.search(identifier)
         if match:
             identifier = match.group(1).strip()

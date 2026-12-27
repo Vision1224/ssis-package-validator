@@ -12,7 +12,7 @@ decryption, no writes to input files*. Do not add features that break it.
 ## Commands
 
 ```bash
-python3 -m pytest -q                                   # full suite (320 tests)
+python3 -m pytest -q                                   # full suite (334 tests)
 python3 -m pytest -q --cov=ssis_validator --cov-report=term
 python3 -m ruff check src tests scripts                # lint
 python3 scripts/verify_release.py --clean-checkout     # installed-wheel release gate
@@ -97,6 +97,15 @@ evidence/          generated artifacts + SHA256SUMS (do not hand-edit)
   `conftest.py` autouse fixture.
 * Connection and variable resolution is innermost-scope-first, matching the SSIS
   runtime. Sorting `connections_in_scope()` differently breaks shadowing tests.
+* SSDT's save shape differs from the older `DTS:Property` form: the connection
+  string is a `DTS:ConnectionString` attribute on the provider element inside
+  `DTS:ObjectData`, Execute SQL state is on `SQLTask:SqlTaskData`, Data Flow
+  connections are nested `<connection>` elements, and object paths come from
+  `DTS:refId` (root literal is `Package`, not the package's `ObjectName`).
+  `valid_package` and `security_issues` are committed in this shape; keep both
+  forms parsing.
+* Real package configuration entries usually have no `PropertyPath`; the paths
+  live in the external source. Do not report an absent path as a defect.
 * `samples/*.dtsx` files are fixtures with fake secrets
   (`SuperSecret!2024`, `Hunter2!`). Tests assert those strings never reach a
   report; do not add real credentials.

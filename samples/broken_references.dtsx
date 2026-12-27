@@ -81,7 +81,9 @@
       <DTS:Property DTS:Name="Value">0</DTS:Property>
     </DTS:PrecedenceConstraint>
     <DTS:PrecedenceConstraint DTS:DTSID="{dddddddd-0000-0000-0000-000000000044}" DTS:ObjectName="Loop A -> Cleanup"
-      DTS:From="Broken_References\Loop A" DTS:To="Broken_References\Cleanup"></DTS:PrecedenceConstraint>
+      DTS:From="Broken_References\Loop A" DTS:To="Broken_References\Cleanup">
+      <DTS:Property DTS:Name="EvaluationOperation">1</DTS:Property>
+    </DTS:PrecedenceConstraint>
     <DTS:PrecedenceConstraint DTS:DTSID="{dddddddd-0000-0000-0000-000000000045}" DTS:ObjectName="Self"
       DTS:From="Broken_References\Load" DTS:To="Broken_References\Load">
       <DTS:Property DTS:Name="Value">0</DTS:Property>

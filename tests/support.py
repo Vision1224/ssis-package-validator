@@ -141,6 +141,7 @@ def make_package(
     connection_managers: Iterable[str] = (),
     variables: Iterable[str] = (),
     parameters: Iterable[str] = (),
+    parameters_container: str = "Parameters",
     configurations: Iterable[str] = (),
     executables: Optional[Iterable[str]] = None,
     constraints: Iterable[str] = (),
@@ -193,7 +194,11 @@ def make_package(
     if variables:
         blocks.append("  <DTS:Variables>\n    " + "\n    ".join(variables) + "\n  </DTS:Variables>")
     if parameters:
-        blocks.append("  <DTS:Parameters>\n    " + "\n    ".join(parameters) + "\n  </DTS:Parameters>")
+        blocks.append(
+            f"  <DTS:{parameters_container}>\n    "
+            + "\n    ".join(parameters)
+            + f"\n  </DTS:{parameters_container}>"
+        )
     if configurations:
         blocks.append(
             "  <DTS:Configurations>\n    " + "\n    ".join(configurations) + "\n  </DTS:Configurations>"

@@ -123,11 +123,14 @@ def test_known_connection_property_is_clean(tmp_path):
     assert rule_id_set(report) == {"SSV604"}
 
 
-def test_empty_property_path(tmp_path):
-    report = analyze_xml(
-        make_package(configurations=[config("Cfg", "")]), tmp_path
+def test_configuration_without_property_path_is_valid(tmp_path):
+    # SSDT keeps the property paths inside the external configuration source.
+    entry = (
+        '<DTS:Configuration DTS:ObjectName="Cfg" DTS:ConfigurationType="1" '
+        'DTS:ConfigurationString="C:\\ssis\\pkg.dtsconfig" />'
     )
-    assert rule_id_set(report) == {"SSV403"}
+    report = analyze_xml(make_package(configurations=[entry]), tmp_path)
+    assert rule_id_set(report) == set()
 
 
 def test_empty_configuration_source(tmp_path):

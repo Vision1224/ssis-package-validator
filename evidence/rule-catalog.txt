@@ -26,7 +26,7 @@
 [references]
   SSV201  error    Expression references an undefined variable or parameter
   SSV202  error    Precedence constraint points at a missing executable
-  SSV203  error    Precedence constraint has no usable condition
+  SSV203  error    Expression-based precedence constraint has no expression
   SSV204  warning  Variable is declared but never used
   SSV205  warning  Top-level task is not connected to the control flow
   SSV206  error    Precedence constraint links a task to itself

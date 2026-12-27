@@ -169,8 +169,10 @@ class SqlCredentialRule(Rule):
 
     def check(self, package: SsisPackage) -> Iterable[Finding]:
         for executable in package.executables:
-            for key, value in list(executable.properties.items()) + list(
-                executable.attributes.items()
+            for key, value in (
+                list(executable.properties.items())
+                + list(executable.attributes.items())
+                + list(executable.object_data_attributes.items())
             ):
                 if not value or not any(token in key.lower() for token in SQL_PROPERTY_TOKENS):
                     continue

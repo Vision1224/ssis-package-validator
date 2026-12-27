@@ -140,8 +140,19 @@ These are deliberate boundaries, not defects to be discovered later:
   configuration state. The tool never decrypts a blob or proves a password works.
 * **Line numbers are best-effort.** They come from `expat`, not a full XML source
   map.
-* **The corpus is synthetic.** It is designed to isolate rules, not to represent
-  every real-world SSIS dialect. New dialects may need parser work.
+* **The SSDT save shape is handled, not every dialect.** Tests cover the
+  PackageFormatVersion 8 `DTS:ObjectData` connection string, `SQLTask:SqlTaskData`
+  state, `DTS:refId` object paths, pipeline `<connection>` references, package
+  parameters, event-handler executables, and the absence of per-entry
+  `PropertyPath` in real package configurations. Project connection managers
+  are not resolved: refs that carry `Project.ConnectionManagers[...]` are treated
+  as external, and a GUID-only SQL task ref is treated as external when the
+  package also exposes that GUID on a project data-flow connection.
+  Assembly-qualified task types and legacy `SSIS.Package.3` roots are not
+  resolved.
+* **The corpus is synthetic.** `valid_package` and `security_issues` use the
+  PackageFormatVersion 8 shape SSDT writes, but the corpus is still designed to
+  isolate rules rather than to represent every real-world SSIS dialect.
 * **One rule needs an option override to demonstrate.** `SSV003` (resource
   limits) cannot be triggered by a committed sample because the default limits
   are intentionally high; it is covered by unit tests.

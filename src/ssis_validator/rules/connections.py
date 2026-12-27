@@ -227,6 +227,9 @@ class MissingConnectionReferenceRule(Rule):
         for ref in package.connection_references():
             if package.resolve_connection(ref) is not None:
                 continue
+            if package.is_project_connection(ref):
+                # Project connection managers live in the .ispac, not the .dtsx.
+                continue
             key = (ref.owner_path, ref.identifier.lower(), ref.property_name or "")
             if key in reported:
                 continue
