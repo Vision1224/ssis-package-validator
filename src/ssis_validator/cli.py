@@ -19,7 +19,7 @@ from typing import List, Optional, Sequence
 from . import TOOL_NAME, __version__
 from .engine import AnalysisOptions, analyze, render_rule_catalog
 from .errors import InputError, ValidatorError
-from .models import Severity
+from .models import Report, Severity
 from .report import render
 from .rules import load_builtin_rules, rule_metadata
 from .safe_xml import (
@@ -147,6 +147,23 @@ def _expand_patterns(patterns: Sequence[str], catalog: Sequence[str]) -> set:
     return matched
 
 
+def _same_file(left: str, right: str) -> bool:
+    try:
+        return os.path.samefile(left, right)
+    except OSError:
+        return os.path.realpath(os.path.abspath(left)) == os.path.realpath(
+            os.path.abspath(right)
+        )
+
+
+def _reject_output_over_input(output: str, report: Report) -> None:
+    for package in report.packages:
+        if _same_file(output, package.path):
+            raise InputError(
+                f"refusing to write the report over input package '{package.path}'"
+            )
+
+
 def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = build_parser()
     try:
@@ -188,6 +205,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             path_base="." if args.relative_paths else None,
         )
         report = analyze(list(args.paths), options)
+        if args.output:
+            _reject_output_over_input(args.output, report)
     except ValidatorError as exc:
         print(f"{TOOL_NAME}: error: {exc}", file=sys.stderr)
         return EXIT_USAGE
