@@ -82,6 +82,33 @@ def test_json_output_file(tmp_path, capsys):
     assert payload["summary"]["findings_total"] >= 1
 
 
+def test_output_file_cannot_overwrite_input_package(tmp_path, capsys):
+    path = write(tmp_path, "clean.dtsx", make_package())
+    with open(path, "rb") as handle:
+        original = handle.read()
+    assert main([path, "--format", "json", "--output", path]) == 2
+    captured = capsys.readouterr()
+    assert "refusing" in captured.err
+    with open(path, "rb") as handle:
+        assert handle.read() == original
+
+
+def test_output_symlink_to_input_package_is_refused(tmp_path, capsys):
+    path = write(tmp_path, "clean.dtsx", make_package())
+    with open(path, "rb") as handle:
+        original = handle.read()
+    link = tmp_path / "report.json"
+    try:
+        os.symlink(path, link)
+    except (OSError, NotImplementedError):
+        pytest.skip("symlinks are not available on this platform")
+    assert main([path, "--format", "json", "--output", str(link)]) == 2
+    captured = capsys.readouterr()
+    assert "refusing" in captured.err
+    with open(path, "rb") as handle:
+        assert handle.read() == original
+
+
 def test_fail_on_none_exits_zero(tmp_path, capsys):
     path = write(tmp_path, "dirty.dtsx", dirty_xml())
     assert main([path, "--fail-on", "none"]) == 0
