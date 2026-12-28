@@ -23,9 +23,29 @@ PROPERTY_PATH_PATTERN = re.compile(
     re.IGNORECASE,
 )
 
-KNOWN_CONFIGURATION_TYPES = {"0", "1", "2", "3", "4", "5"}
-SOURCE_CONFIGURATION_TYPES = {"1", "2", "3", "5"}
-FILTERED_CONFIGURATION_TYPES = {"4", "5"}
+#: ``Microsoft.SqlServer.Dts.Runtime.DTSConfigurationType`` / [MS-DTSX] 2.4.2.1.1.
+CONFIGURATION_TYPE_NAMES = {
+    "0": "ParentVariable",
+    "1": "ConfigFile",
+    "2": "EnvVariable",
+    "3": "RegEntry",
+    "4": "IParentVariable",
+    "5": "IConfigFile",
+    "6": "IRegEntry",
+    "7": "SqlServer",
+    "8": "IniFile",
+    "9": "ISqlServer",
+    "10": "IIniFile",
+}
+KNOWN_CONFIGURATION_TYPES = set(CONFIGURATION_TYPE_NAMES)
+#: Types that read their location from ConfigurationString (everything but a
+#: direct parent-package variable).
+SOURCE_CONFIGURATION_TYPES = {"1", "2", "3", "4", "5", "6", "7", "8", "9", "10"}
+#: SQL Server table configurations select rows by ConfigurationFilter.
+FILTERED_CONFIGURATION_TYPES = {"7", "9"}
+#: Types whose values end up in a file, environment variable, registry, or INI
+#: file and are therefore stored in plaintext.
+PLAINTEXT_CONFIGURATION_TYPES = {"1", "2", "3", "5", "6", "8", "10"}
 
 VARIABLE_PROPERTIES = {
     "value",
@@ -218,10 +238,11 @@ class EmptyConfigurationRule(Rule):
         severity=Severity.WARNING,
         category="configuration",
         description=(
-            "Source-backed entries (XML file, environment variable, registry, SQL "
-            "Server table) need a non-empty source location. SSDT stores the "
-            "individual property paths in the external source, not in the .dtsx, "
-            "so an absent PropertyPath alone is not a defect."
+            "Source-backed entries (file, environment variable, registry, INI file, "
+            "SQL Server table, including the indirect variants) need a non-empty "
+            "source location. SSDT stores the individual property paths in the "
+            "external source, not in the .dtsx, so an absent PropertyPath alone is "
+            "not a defect."
         ),
         remediation="Fill in the configuration source, or remove the entry.",
     )
@@ -255,10 +276,15 @@ class ConfigurationTypeRule(Rule):
         severity=Severity.WARNING,
         category="configuration",
         description=(
-            "ConfigurationType must be a documented value (0-5). Unknown values are "
-            "ignored by the runtime, so the configuration has no effect."
+            "ConfigurationType must be a documented DTSConfigurationType value "
+            "(0-10). Unknown values are ignored by the runtime, so the configuration "
+            "has no effect."
         ),
-        remediation="Set ConfigurationType to a supported value (XML file, environment variable, registry, parent package variable, or SQL Server table).",
+        remediation=(
+            "Set ConfigurationType to a documented value: 0 parent variable, 1 file, "
+            "2 environment variable, 3 registry, 4/5/6 indirect, 7 SQL Server table, "
+            "8 INI file, 9/10 indirect."
+        ),
     )
 
     def check(self, package: SsisPackage) -> Iterable[Finding]:
@@ -410,9 +436,9 @@ class ConfigurationFilterRule(Rule):
         severity=Severity.WARNING,
         category="configuration",
         description=(
-            "Parent-package variable and SQL Server table configurations select "
-            "rows/values by ConfigurationFilter. Without a filter, every package "
-            "sharing the source receives the same values."
+            "SQL Server table configurations (type 7, and type 9 for an indirect "
+            "connection) select rows by ConfigurationFilter. Without a filter, every "
+            "package sharing the table receives the same values."
         ),
         remediation="Set the package ConfigurationFilter to a unique value.",
     )
@@ -427,7 +453,7 @@ class ConfigurationFilterRule(Rule):
             return
         yield self.finding(
             package,
-            "package uses parent-package/table configurations but declares no ConfigurationFilter",
+            "package uses a SQL Server table configuration but declares no ConfigurationFilter",
             object_path=package.name or "",
             property_name="ConfigurationFilter",
             evidence=f"{len(needs_filter)} configuration(s) require a filter",
@@ -475,9 +501,10 @@ class SecretConfigurationRule(Rule):
         severity=Severity.ERROR,
         category="configuration",
         description=(
-            "XML file, environment variable, and registry configurations store values "
-            "in plaintext. Writing a password or other secret through them exposes "
-            "the credential to everyone who can read the file or environment."
+            "File, environment variable, registry, and INI configurations store values "
+            "in plaintext, including the indirect variants that read the location "
+            "from an environment variable. Writing a password or other secret through "
+            "them exposes the credential to everyone who can read the source."
         ),
         remediation="Store credentials in a secret manager or an encrypted SQL configuration table.",
     )
@@ -487,7 +514,7 @@ class SecretConfigurationRule(Rule):
             parsed = parse_property_path(configuration.property_path)
             if parsed is None:
                 continue
-            if (configuration.config_type or "").strip() not in {"1", "2", "3"}:
+            if (configuration.config_type or "").strip() not in PLAINTEXT_CONFIGURATION_TYPES:
                 continue
             if not is_secret_key(parsed.property_name):
                 continue

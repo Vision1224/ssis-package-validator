@@ -498,7 +498,7 @@
           "severity": "warning",
           "category": "configuration",
           "title": "Configuration filter is required but missing",
-          "message": "package uses parent-package/table configurations but declares no ConfigurationFilter",
+          "message": "package uses a SQL Server table configuration but declares no ConfigurationFilter",
           "location": {
             "package": "samples/configuration_errors.dtsx",
             "object_path": "Configuration_Errors",
@@ -512,14 +512,14 @@
           "severity": "warning",
           "category": "configuration",
           "title": "Unknown package configuration type",
-          "message": "configuration 'UnknownTypeConfig' uses unknown ConfigurationType '9'",
+          "message": "configuration 'UnknownTypeConfig' uses unknown ConfigurationType '11'",
           "location": {
             "package": "samples/configuration_errors.dtsx",
             "object_path": "Configuration_Errors",
             "line": 42
           },
-          "remediation": "Set ConfigurationType to a supported value (XML file, environment variable, registry, parent package variable, or SQL Server table).",
-          "evidence": "9"
+          "remediation": "Set ConfigurationType to a documented value: 0 parent variable, 1 file, 2 environment variable, 3 registry, 4/5/6 indirect, 7 SQL Server table, 8 INI file, 9/10 indirect.",
+          "evidence": "11"
         },
         {
           "rule_id": "SSV410",

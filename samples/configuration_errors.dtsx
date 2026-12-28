@@ -36,10 +36,10 @@
     <DTS:Configuration DTS:ObjectName="MissingExecutableConfig" DTS:ConfigurationType="1"
       DTS:ConfigurationString="C:\ssis\pkg.dtsconfig"
       DTS:PropertyPath="\Package.Executables[Ghost Task].Properties[SqlStatementSource]" />
-    <DTS:Configuration DTS:ObjectName="TableConfig" DTS:ConfigurationType="5"
+    <DTS:Configuration DTS:ObjectName="TableConfig" DTS:ConfigurationType="7"
       DTS:ConfigurationString=""
       DTS:PropertyPath="\Package.Variables[User::BatchId].Properties[Value]" />
-    <DTS:Configuration DTS:ObjectName="UnknownTypeConfig" DTS:ConfigurationType="9"
+    <DTS:Configuration DTS:ObjectName="UnknownTypeConfig" DTS:ConfigurationType="11"
       DTS:ConfigurationString="C:\ssis\pkg.dtsconfig"
       DTS:PropertyPath="\Package.Variables[User::BatchId].Properties[Value]" />
     <DTS:Configuration DTS:ObjectName="SecretConfig" DTS:ConfigurationType="1"
