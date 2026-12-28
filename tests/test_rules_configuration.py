@@ -194,13 +194,35 @@ def test_unknown_configuration_type(tmp_path):
                 config(
                     "Cfg",
                     "\\Package.Variables[User::BatchId].Properties[Value]",
-                    config_type="9",
+                    config_type="11",
                 )
             ],
         ),
         tmp_path,
     )
     assert rule_id_set(report) == {"SSV409"}
+
+
+@pytest.mark.parametrize("config_type", ["6", "7", "8", "9", "10"])
+def test_documented_configuration_types_are_known(tmp_path, config_type):
+    # DTSConfigurationType continues past 5: 6=registry (indirect), 7=database
+    # table, 8=INI file, 9=SQL Server (indirect), 10=INI file (indirect).
+    report = analyze_xml(
+        make_package(
+            variables=[variable("BatchId")],
+            package_properties='<DTS:Property DTS:Name="ConfigurationFilter">NightlyLoad</DTS:Property>',
+            configurations=[
+                config(
+                    "Cfg",
+                    "\\Package.Variables[User::BatchId].Properties[Value]",
+                    config_type=config_type,
+                    source="C:\\ssis\\pkg.dtsconfig",
+                )
+            ],
+        ),
+        tmp_path,
+    )
+    assert "SSV409" not in rule_id_set(report)
 
 
 def test_unsupported_property_path(tmp_path):
@@ -243,6 +265,9 @@ def test_invalid_protection_level(tmp_path):
 
 
 def test_configuration_filter_required_for_table_configuration(tmp_path):
+    # ConfigurationType 7 is the SQL Server table configuration. It selects rows
+    # by ConfigurationFilter, so a missing filter must be reported and the type
+    # must not be treated as unknown.
     report = analyze_xml(
         make_package(
             variables=[variable("BatchId")],
@@ -250,8 +275,8 @@ def test_configuration_filter_required_for_table_configuration(tmp_path):
                 config(
                     "Cfg",
                     "\\Package.Variables[User::BatchId].Properties[Value]",
-                    config_type="5",
-                    source="ConfigDb.dbo.Configurations",
+                    config_type="7",
+                    source="ConfigDb.dbo.SSISConfigurations",
                 )
             ],
         ),
@@ -269,8 +294,8 @@ def test_configuration_filter_present_is_clean(tmp_path):
                 config(
                     "Cfg",
                     "\\Package.Variables[User::BatchId].Properties[Value]",
-                    config_type="5",
-                    source="ConfigDb.dbo.Configurations",
+                    config_type="7",
+                    source="ConfigDb.dbo.SSISConfigurations",
                 )
             ],
         ),
@@ -305,6 +330,48 @@ def test_secret_written_by_plaintext_configuration(tmp_path):
         tmp_path,
     )
     assert rule_id_set(report) == {"SSV604"}
+
+
+def test_secret_written_by_indirect_plaintext_configuration(tmp_path):
+    # Type 5 is a configuration file whose path comes from an environment
+    # variable. The value still ends up in a plaintext file.
+    report = analyze_xml(
+        make_package(
+            connection_managers=[connection_manager("CM_A")],
+            executables=[task("Task 1", connection="CM_A")],
+            configurations=[
+                config(
+                    "Cfg",
+                    "\\Package.Connections[CM_A].Properties[Password]",
+                    config_type="5",
+                    source="SSIS_CONFIG_PATH",
+                )
+            ],
+        ),
+        tmp_path,
+    )
+    assert rule_id_set(report) == {"SSV604"}
+
+
+def test_secret_written_to_sql_server_table_configuration_is_not_plaintext(tmp_path):
+    # A SQL Server table configuration is not a local plaintext source; SSV604
+    # must stay silent. No filter makes SSV407 the only finding.
+    report = analyze_xml(
+        make_package(
+            connection_managers=[connection_manager("CM_A")],
+            executables=[task("Task 1", connection="CM_A")],
+            configurations=[
+                config(
+                    "Cfg",
+                    "\\Package.Connections[CM_A].Properties[Password]",
+                    config_type="7",
+                    source="ConfigDb.dbo.SSISConfigurations",
+                )
+            ],
+        ),
+        tmp_path,
+    )
+    assert rule_id_set(report) == {"SSV407"}
 
 
 @pytest.mark.parametrize(
