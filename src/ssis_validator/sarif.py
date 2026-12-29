@@ -26,7 +26,9 @@ def _result(finding: Finding) -> Dict[str, Any]:
         "locations": [
             {
                 "physicalLocation": {
-                    "artifactLocation": {"uri": quote(finding.location.package.replace(os.sep, "/"))},
+                    "artifactLocation": {"uri": quote(
+                        finding.location.package.replace(os.sep, "/"), errors="surrogateescape"
+                    )},
                     "region": {"startLine": finding.location.line or 1},
                 }
             }
