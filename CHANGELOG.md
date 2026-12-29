@@ -16,3 +16,5 @@ First release.
   types in the shape SSDT saves them.
 - Refuse to write the report over an input package.
 - An unwritable `--output` now reports a one-line error (exit 2) instead of a traceback.
+- A package file name that is not valid UTF-8 no longer crashes `--output` and empties
+  the report file.

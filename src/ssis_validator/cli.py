@@ -234,8 +234,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             parent = os.path.dirname(os.path.abspath(args.output))
             if parent:
                 os.makedirs(parent, exist_ok=True)
-            with open(args.output, "w", encoding="utf-8", newline="\n") as handle:
-                handle.write(output)
+            # Encode before opening, so a failure cannot leave an emptied file. A file
+            # name that is not valid UTF-8 is written as an escape.
+            data = output.encode("utf-8", errors="backslashreplace")
+            with open(args.output, "wb") as handle:
+                handle.write(data)
         except OSError as exc:
             print(
                 f"{TOOL_NAME}: error: cannot write report to '{args.output}': "
