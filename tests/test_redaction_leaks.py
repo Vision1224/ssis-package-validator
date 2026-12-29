@@ -85,3 +85,19 @@ def test_unclosed_braces_are_quick():
     started = time.perf_counter()
     redact_sql("password={x; " * 15000)
     assert time.perf_counter() - started < 5
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "PWD={ab Zq81fake}<x>",
+        "PWD={ab;Zq81fake}. done",
+        "PWD={" + "a " * 400 + "Zq81fake}",
+        "postgres://u:pa;ss=Zq81fake@host/db",
+        "postgres://u:pa,x=Zq81fake@host",
+        "amqp://u:12,ab/Zq81fake@h",
+    ],
+)
+@pytest.mark.parametrize("redact", [redact_sql, redact_text])
+def test_awkward_braces_and_addresses(redact, text):
+    assert "Zq81fake" not in redact(text)
