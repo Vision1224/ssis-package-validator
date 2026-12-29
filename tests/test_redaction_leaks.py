@@ -101,3 +101,17 @@ def test_unclosed_braces_are_quick():
 @pytest.mark.parametrize("redact", [redact_sql, redact_text])
 def test_awkward_braces_and_addresses(redact, text):
     assert "Zq81fake" not in redact(text)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "jdbc:postgresql://db1:5432,db2:5432/app?user=etl&password=Zq81@fake",
+        "http://server:port/api?password=Zq81@fake",
+        "bcp http://h:$(Port)/x;Password=Zq81@fake",
+    ],
+)
+@pytest.mark.parametrize("redact", [redact_sql, redact_text])
+def test_address_does_not_swallow_a_later_password_key(redact, text):
+    shown = redact(text)
+    assert "Zq81" not in shown and "fake" not in shown

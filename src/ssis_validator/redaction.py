@@ -51,7 +51,8 @@ _SQL_SECRET_PATTERNS = (
 #: lengths are bounded to stay linear.
 _URL_CREDENTIAL_PATTERN = re.compile(
     r"(?i)\b([a-z][a-z0-9+.-]{0,40}://)"
-    r"(?:[^\s'\"/?#:@;,]{0,256}:(?!\d+[/?#;])[^\s'\"]{0,512}@"
+    r"(?:[^\s'\"/?#:@;,]{0,256}:(?!\d+[/?#;])"
+    r"(?:(?![?&;,][\w ]{0,40}(?:password|passwd|pwd|secret)\s{0,8}=)[^\s'\"]){0,512}@"
     r"|(?:(?![;,][\w ]{0,40}=)[^\s'\"/?#]){0,512}@)"
 )
 
