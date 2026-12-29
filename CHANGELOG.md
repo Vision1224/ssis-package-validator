@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- CI fails if coverage drops below 94% (Python 3.9 measures 94%, newer versions 95%).
+- `--format sarif`, a GitHub Action and a pre-commit hook.
+- `--select` no longer drops the finding for a file that cannot be parsed, so a
+  broken package fails the run instead of passing it.
+- Text report: a file that did not parse is never shown as `OK`.
+
 ## 1.0.0 — 2026-12-28
 
 First release.

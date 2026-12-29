@@ -8,8 +8,6 @@ from __future__ import annotations
 
 import json
 
-import pytest
-
 from ssis_validator import TOOL_NAME
 from ssis_validator.models import (
     Finding,
@@ -193,13 +191,6 @@ def test_parse_error_package_is_preserved_in_json():
     assert payload["summary"]["packages_failed_to_parse"] == 1
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "render_text prints OK for a parse_error package when its parse finding "
-        "was filtered out"
-    ),
-)
 def test_text_does_not_mark_a_parse_error_package_as_ok():
     broken = PackageResult(
         path="pkgs/broken.dtsx",

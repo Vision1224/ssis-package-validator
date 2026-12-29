@@ -1,0 +1,5 @@
+- id: ssis-validate
+  name: Validate SSIS packages
+  entry: ssis-validate
+  language: python
+  files: \.dtsx$

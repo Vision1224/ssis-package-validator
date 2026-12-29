@@ -7,6 +7,7 @@ from typing import List
 
 from . import TOOL_NAME
 from .models import Report, Severity
+from .sarif import render_sarif
 
 _COLORS = {
     Severity.ERROR: "\033[31m",
@@ -53,6 +54,9 @@ def render_text(
         if package.package_name and package.package_name != package.path:
             header += f"  ({package.package_name})"
         lines.append("")
+        if not findings and package.status == "parse_error":
+            lines.append(_paint(f"FAIL {header}  [not parsed]", _BOLD, enabled=color))
+            continue
         if not findings:
             lines.append(_paint(f"OK   {header}", _GREEN, enabled=color))
             continue
@@ -104,6 +108,8 @@ def render(
 ) -> str:
     if fmt == "json":
         return render_json(report, indent=indent)
+    if fmt == "sarif":
+        return render_sarif(report, indent=indent)
     return render_text(
         report, color=color, show_remediation=show_remediation, quiet=quiet
     )

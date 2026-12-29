@@ -168,7 +168,9 @@ def analyze_file(path: str, options: AnalysisOptions, rule_ids: Optional[set] = 
     except PackageParseError as exc:
         finding = _finding_from_parse_error(shown, exc)
         result = PackageResult(path=shown, package_name=None, status="parse_error", parse_error=exc.message)
-        if _passes_filter(finding, options, rule_ids):
+        # --select narrows what is checked, but a file that cannot be parsed was
+        # not checked at all. Only an explicit --ignore silences that finding.
+        if finding.rule_id not in options.ignore_rules:
             result.add(finding)
         return _relocate_findings(result, path, shown)
 

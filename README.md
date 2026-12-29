@@ -4,7 +4,12 @@ Static analysis for SSIS `.dtsx` packages: configuration errors, broken
 references, duplicate identifiers, secret exposure, and actionable warnings —
 before the package reaches a server.
 
-Python 3.9–3.13 · zero runtime dependencies · MIT · 53 rules · 442 tests
+```bash
+python -m pip install "git+https://github.com/Vision1224/ssis-package-validator"
+ssis-validate path/to/packages/
+```
+
+Python 3.9–3.13 · zero runtime dependencies · MIT · 53 rules · 456 tests
 
 An SSIS package is an XML document that describes a workflow: executables,
 connection managers, variables, precedence constraints, and configuration
@@ -83,7 +88,7 @@ ssis-validate packages/                       # scan a tree of packages
 ssis-validate one.dtsx other.dtsx             # scan specific files
 ssis-validate packages/ --format json --output report.json
 ssis-validate packages/ --fail-on warning     # stricter gate for release branches
-ssis-validate packages/ --select SSV1*,SSV6*  # only blockers and secrets
+ssis-validate packages/ --select SSV1*,SSV6*  # only connection and secret rules
 ssis-validate packages/ --ignore 'SSV5*'      # switch off advisory rules
 ssis-validate packages/ --relative-paths      # portable paths in the report
 ssis-validate --list-rules                    # print the catalog
@@ -98,6 +103,36 @@ ssis-validate --list-rules                    # print the catalog
 
 The default threshold is deliberate: a broken reference fails the build, while
 an advisory suggestion in `SSV5xx` does not.
+
+## In CI and before commits
+
+GitHub Actions, with findings shown in code scanning (pin `@main` to a commit SHA):
+
+```yaml
+permissions:
+  contents: read
+  security-events: write
+steps:
+  - uses: actions/checkout@v4
+  - uses: Vision1224/ssis-package-validator@main
+    with:
+      path: packages/
+      sarif-file: ssis.sarif
+  - uses: github/codeql-action/upload-sarif@v4
+    if: always()
+    with:
+      sarif_file: ssis.sarif
+```
+
+[pre-commit](https://pre-commit.com/), in `.pre-commit-config.yaml`:
+
+```yaml
+repos:
+  - repo: https://github.com/Vision1224/ssis-package-validator
+    rev: <commit SHA>
+    hooks:
+      - id: ssis-validate
+```
 
 ## What it checks
 
@@ -195,7 +230,7 @@ python3 -m pip install -e ".[dev]"
 ```
 
 ```bash
-python3 -m pytest -q                                   # 442 passed, 95% coverage
+python3 -m pytest -q                                   # 456 passed, 95% coverage
 python3 scripts/verify_release.py --clean-checkout     # installed-wheel release proof
 python3 scripts/generate_evidence.py                   # rebuilds evidence/
 python3 scripts/render_rules_doc.py                    # rebuilds docs/RULES.md
@@ -286,7 +321,7 @@ src/ssis_validator/        package (parser, rules, engine, report, CLI)
   package.py               .dtsx object model and tolerant parser
   redaction.py             secret detection and masking
   rules/                   one module per rule family
-tests/                     442 tests (unit, CLI, schema, golden samples, release)
+tests/                     456 tests (unit, CLI, schema, golden samples, release)
 samples/                   14 synthetic packages, one concern each
 schemas/                   JSON Schema for the report
 docs/                      rules, architecture, security, CI, acceptance, release

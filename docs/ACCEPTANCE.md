@@ -29,7 +29,7 @@ python3 scripts/render_rules_doc.py                       # rebuild docs/RULES.m
 | JSON reports | `src/ssis_validator/report.py`, `schemas/report.schema.json` | `tests/test_report_schema.py`, `evidence/samples-report.json` |
 | Synthetic SSIS packages | `samples/` (14 files) | `tests/test_samples.py` asserts the exact rule set per file |
 | Safe XML parsing | `src/ssis_validator/safe_xml.py` | `tests/test_safe_xml.py` (19 tests incl. XXE, bombs, limits) |
-| Comprehensive tests | `tests/` (442 tests) | `evidence/pytest.txt` |
+| Comprehensive tests | `tests/` (456 tests) | `evidence/pytest.txt` |
 | Working documentation | `README.md`, `docs/` | `tests/test_docs.py` (catalog/link/doc sync) |
 | No execution, no DB, no decryption | by construction; no such code paths | `tests/test_safe_xml.py`, `tests/test_samples.py` (no secret leakage), `docs/SECURITY.md` |
 | Installed-package testing | `scripts/verify_release.py` | builds wheel + sdist, inspects contents, installs with `--no-index --no-deps` into a clean venv, runs the console script, schema, privacy, determinism, and XXE checks |
@@ -77,7 +77,7 @@ The full text and JSON output of the corpus run is committed as
 | Rejected on purpose (`malformed`, `unsafe_doctype`, `not_a_package`) | 3 |
 | Findings | 60 (32 error, 23 warning, 5 info) |
 | Rules exercised by files | 52 of 53 (`SSV003` needs a limit override) |
-| Test suite | 442 passed |
+| Test suite | 456 passed |
 | Coverage (statement + branch, `src/ssis_validator`) | 95% |
 
 ## Manual spot checks
