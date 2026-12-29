@@ -62,7 +62,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("paths", nargs="*", help=".dtsx files and/or directories to scan")
     parser.add_argument(
-        "--format", choices=("text", "json"), default="text", help="report format (default: text)"
+        "--format", choices=("text", "json", "sarif"), default="text", help="report format (default: text)"
     )
     parser.add_argument(
         "-o", "--output", metavar="FILE", help="write the report to FILE instead of stdout"

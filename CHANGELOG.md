@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `--format sarif`, a GitHub Action and a pre-commit hook.
 - `--select` no longer drops the finding for a file that cannot be parsed, so a
   broken package fails the run instead of passing it.
 - Text report: a file that did not parse is never shown as `OK`.

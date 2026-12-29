@@ -7,6 +7,7 @@ from typing import List
 
 from . import TOOL_NAME
 from .models import Report, Severity
+from .sarif import render_sarif
 
 _COLORS = {
     Severity.ERROR: "\033[31m",
@@ -107,6 +108,8 @@ def render(
 ) -> str:
     if fmt == "json":
         return render_json(report, indent=indent)
+    if fmt == "sarif":
+        return render_sarif(report, indent=indent)
     return render_text(
         report, color=color, show_remediation=show_remediation, quiet=quiet
     )
