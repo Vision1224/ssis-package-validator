@@ -53,6 +53,9 @@ def render_text(
         if package.package_name and package.package_name != package.path:
             header += f"  ({package.package_name})"
         lines.append("")
+        if not findings and package.status == "parse_error":
+            lines.append(_paint(f"FAIL {header}  [not parsed]", _BOLD, enabled=color))
+            continue
         if not findings:
             lines.append(_paint(f"OK   {header}", _GREEN, enabled=color))
             continue

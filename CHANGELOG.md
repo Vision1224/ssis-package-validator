@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- `--select` no longer drops the finding for a file that cannot be parsed, so a
+  broken package fails the run instead of passing it.
+- Text report: a file that did not parse is never shown as `OK`.
+
 ## 1.0.0 — 2026-12-28
 
 First release.

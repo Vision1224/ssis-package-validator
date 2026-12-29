@@ -119,7 +119,7 @@ channel that a validator can trust, so the tool never rewrites packages.
 ```bash
 ssis-validate packages/ --ignore SSV507        # switch off one rule
 ssis-validate packages/ --ignore 'SSV5*'       # switch off a family
-ssis-validate packages/ --select SSV1*,SSV6*   # run only blockers and secrets
+ssis-validate packages/ --select SSV1*,SSV6*   # run only connection and secret rules
 ```
 
 The report records what actually ran in `rules_applied`, so a reviewer can see
