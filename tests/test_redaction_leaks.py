@@ -109,6 +109,9 @@ def test_awkward_braces_and_addresses(redact, text):
         "jdbc:postgresql://db1:5432,db2:5432/app?user=etl&password=Zq81@fake",
         "http://server:port/api?password=Zq81@fake",
         "bcp http://h:$(Port)/x;Password=Zq81@fake",
+        "jdbc:postgresql://db1:5432,db2:5432/app?user=etl&db.password=Zq81@fake",
+        "http://server:port/api?client-secret=Zq81@fake",
+        "http://h:$(Port)/x;User.Password=Zq81@fake",
     ],
 )
 @pytest.mark.parametrize("redact", [redact_sql, redact_text])
