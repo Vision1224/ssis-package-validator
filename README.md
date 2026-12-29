@@ -4,7 +4,7 @@ Static analysis for SSIS `.dtsx` packages: configuration errors, broken
 references, duplicate identifiers, secret exposure, and actionable warnings —
 before the package reaches a server.
 
-Python 3.9–3.13 · zero runtime dependencies · MIT · 53 rules · 364 tests
+Python 3.9–3.13 · zero runtime dependencies · MIT · 53 rules · 442 tests
 
 An SSIS package is an XML document that describes a workflow: executables,
 connection managers, variables, precedence constraints, and configuration
@@ -35,6 +35,7 @@ FAIL samples/structural_issues.dtsx  (Package)  [1 info, 1 warning, 5 error]
           connection manager DTSID {12121212-0000-0000-0000-000000000010} is used by
           'CM_NoProvider' and 'CM_DuplicateId'
           at Package line 14
+          evidence: {12121212-0000-0000-0000-000000000010}
           fix: Regenerate the DTSID of the duplicate (designer: delete and recreate the manager).
   ...
   INFO    SSV008  Unrecognised task type
@@ -51,7 +52,9 @@ Supported on Python 3.9 through 3.13. The package is pure Python with zero
 runtime dependencies, so it installs into locked-down build agents.
 
 ```bash
-python -m pip install ssis_package_validator-1.0.0-py3-none-any.whl
+git clone https://github.com/Vision1224/ssis-package-validator.git
+cd ssis-package-validator
+python -m pip install .
 ssis-validate --version
 ```
 
@@ -70,10 +73,8 @@ determinism, and XXE checks through the installed console script.
 It also runs straight from a checkout, with nothing installed at all:
 
 ```bash
-python -m ssis_validator samples/
+PYTHONPATH=src python -m ssis_validator samples/
 ```
-
-(For that, either add `src/` to `PYTHONPATH` or `pip install -e .`.)
 
 ## Use
 
@@ -186,11 +187,15 @@ Write-ups: [`docs/SECURITY.md`](docs/SECURITY.md).
 
 ## Evidence
 
-Everything below is reproducible from a clean checkout with the standard
-library plus `pytest`.
+Everything below is reproducible from a clean checkout after installing the
+development tools:
 
 ```bash
-python3 -m pytest -q                                   # 364 passed, 95% coverage
+python3 -m pip install -e ".[dev]"
+```
+
+```bash
+python3 -m pytest -q                                   # 442 passed, 95% coverage
 python3 scripts/verify_release.py --clean-checkout     # installed-wheel release proof
 python3 scripts/generate_evidence.py                   # rebuilds evidence/
 python3 scripts/render_rules_doc.py                    # rebuilds docs/RULES.md
@@ -281,7 +286,7 @@ src/ssis_validator/        package (parser, rules, engine, report, CLI)
   package.py               .dtsx object model and tolerant parser
   redaction.py             secret detection and masking
   rules/                   one module per rule family
-tests/                     364 tests (unit, CLI, schema, golden samples, release)
+tests/                     442 tests (unit, CLI, schema, golden samples, release)
 samples/                   14 synthetic packages, one concern each
 schemas/                   JSON Schema for the report
 docs/                      rules, architecture, security, CI, acceptance, release

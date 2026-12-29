@@ -230,11 +230,22 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     )
 
     if args.output:
-        parent = os.path.dirname(os.path.abspath(args.output))
-        if parent:
-            os.makedirs(parent, exist_ok=True)
-        with open(args.output, "w", encoding="utf-8", newline="\n") as handle:
-            handle.write(output)
+        try:
+            parent = os.path.dirname(os.path.abspath(args.output))
+            if parent:
+                os.makedirs(parent, exist_ok=True)
+            # Encode before opening, so a failure cannot leave an emptied file. A file
+            # name that is not valid UTF-8 is written as an escape.
+            data = output.encode("utf-8", errors="backslashreplace")
+            with open(args.output, "wb") as handle:
+                handle.write(data)
+        except OSError as exc:
+            print(
+                f"{TOOL_NAME}: error: cannot write report to '{args.output}': "
+                f"{exc.strerror or exc}",
+                file=sys.stderr,
+            )
+            return EXIT_USAGE
         summary = report.summary()
         print(
             f"{TOOL_NAME}: wrote {args.output} "
@@ -243,7 +254,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         )
     else:
         try:
-            sys.stdout.write(output)
+            encoding = sys.stdout.encoding or "utf-8"
+            sys.stdout.write(output.encode(encoding, "backslashreplace").decode(encoding))
             sys.stdout.flush()
         except BrokenPipeError:  # pragma: no cover - interactive pipe
             return report.exit_code
