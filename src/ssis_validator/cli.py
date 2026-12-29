@@ -230,11 +230,19 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     )
 
     if args.output:
-        parent = os.path.dirname(os.path.abspath(args.output))
-        if parent:
-            os.makedirs(parent, exist_ok=True)
-        with open(args.output, "w", encoding="utf-8", newline="\n") as handle:
-            handle.write(output)
+        try:
+            parent = os.path.dirname(os.path.abspath(args.output))
+            if parent:
+                os.makedirs(parent, exist_ok=True)
+            with open(args.output, "w", encoding="utf-8", newline="\n") as handle:
+                handle.write(output)
+        except OSError as exc:
+            print(
+                f"{TOOL_NAME}: error: cannot write report to '{args.output}': "
+                f"{exc.strerror or exc}",
+                file=sys.stderr,
+            )
+            return EXIT_USAGE
         summary = report.summary()
         print(
             f"{TOOL_NAME}: wrote {args.output} "
