@@ -97,9 +97,7 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="report package paths relative to the current directory (stable report diffs)",
     )
-    parser.add_argument(
-        "--no-color", action="store_true", help="disable ANSI colour in text output"
-    )
+    parser.add_argument("--no-color", action="store_true", help="disable ANSI colour in text output")
     parser.add_argument(
         "--quiet", action="store_true", help="print package results and summary without findings"
     )
@@ -109,15 +107,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--indent", type=int, default=2, metavar="N", help="JSON indentation width (default: 2)"
     )
-    parser.add_argument(
-        "--max-bytes", type=int, default=DEFAULT_MAX_BYTES, help="per-file size limit"
-    )
+    parser.add_argument("--max-bytes", type=int, default=DEFAULT_MAX_BYTES, help="per-file size limit")
     parser.add_argument(
         "--max-elements", type=int, default=DEFAULT_MAX_ELEMENTS, help="per-file XML element limit"
     )
-    parser.add_argument(
-        "--max-depth", type=int, default=DEFAULT_MAX_DEPTH, help="per-file XML depth limit"
-    )
+    parser.add_argument("--max-depth", type=int, default=DEFAULT_MAX_DEPTH, help="per-file XML depth limit")
     parser.add_argument(
         "--max-text-chars",
         type=int,
@@ -154,8 +148,7 @@ def _expand_patterns(patterns: Sequence[str], catalog: Sequence[str]) -> set:
             unknown.append(pattern)
     if unknown:
         raise InputError(
-            "unknown rule id or pattern: "
-            + ", ".join(sorted(unknown))
+            "unknown rule id or pattern: " + ", ".join(sorted(unknown))
             + " (use --list-rules to see the catalog)"
         )
     return matched
@@ -165,13 +158,17 @@ def _same_file(left: str, right: str) -> bool:
     try:
         return os.path.samefile(left, right)
     except OSError:
-        return os.path.realpath(os.path.abspath(left)) == os.path.realpath(os.path.abspath(right))
+        return os.path.realpath(os.path.abspath(left)) == os.path.realpath(
+            os.path.abspath(right)
+        )
 
 
 def _reject_output_over_input(output: str, report: Report) -> None:
     for package in report.packages:
         if _same_file(output, package.path):
-            raise InputError(f"refusing to write the report over input package '{package.path}'")
+            raise InputError(
+                f"refusing to write the report over input package '{package.path}'"
+            )
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
