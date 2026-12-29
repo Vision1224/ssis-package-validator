@@ -254,7 +254,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         )
     else:
         try:
-            sys.stdout.write(output)
+            encoding = sys.stdout.encoding or "utf-8"
+            sys.stdout.write(output.encode(encoding, "backslashreplace").decode(encoding))
             sys.stdout.flush()
         except BrokenPipeError:  # pragma: no cover - interactive pipe
             return report.exit_code

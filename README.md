@@ -4,7 +4,7 @@ Static analysis for SSIS `.dtsx` packages: configuration errors, broken
 references, duplicate identifiers, secret exposure, and actionable warnings —
 before the package reaches a server.
 
-Python 3.9–3.13 · zero runtime dependencies · MIT · 53 rules · 376 tests
+Python 3.9–3.13 · zero runtime dependencies · MIT · 53 rules · 377 tests
 
 An SSIS package is an XML document that describes a workflow: executables,
 connection managers, variables, precedence constraints, and configuration
@@ -188,10 +188,11 @@ Write-ups: [`docs/SECURITY.md`](docs/SECURITY.md).
 ## Evidence
 
 Everything below is reproducible from a clean checkout with the standard
-library plus `pytest`.
+library plus `pytest`; the release check also needs
+`python3 -m pip install build jsonschema`.
 
 ```bash
-python3 -m pytest -q                                   # 376 passed, 95% coverage
+python3 -m pytest -q                                   # 377 passed, 95% coverage
 python3 scripts/verify_release.py --clean-checkout     # installed-wheel release proof
 python3 scripts/generate_evidence.py                   # rebuilds evidence/
 python3 scripts/render_rules_doc.py                    # rebuilds docs/RULES.md
@@ -282,7 +283,7 @@ src/ssis_validator/        package (parser, rules, engine, report, CLI)
   package.py               .dtsx object model and tolerant parser
   redaction.py             secret detection and masking
   rules/                   one module per rule family
-tests/                     376 tests (unit, CLI, schema, golden samples, release)
+tests/                     377 tests (unit, CLI, schema, golden samples, release)
 samples/                   14 synthetic packages, one concern each
 schemas/                   JSON Schema for the report
 docs/                      rules, architecture, security, CI, acceptance, release
