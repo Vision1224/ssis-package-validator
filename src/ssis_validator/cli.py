@@ -26,6 +26,7 @@ from .safe_xml import (
     DEFAULT_MAX_BYTES,
     DEFAULT_MAX_DEPTH,
     DEFAULT_MAX_ELEMENTS,
+    DEFAULT_MAX_TEXT_CHARS,
     SafeXmlLimits,
 )
 
@@ -96,7 +97,9 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="report package paths relative to the current directory (stable report diffs)",
     )
-    parser.add_argument("--no-color", action="store_true", help="disable ANSI colour in text output")
+    parser.add_argument(
+        "--no-color", action="store_true", help="disable ANSI colour in text output"
+    )
     parser.add_argument(
         "--quiet", action="store_true", help="print package results and summary without findings"
     )
@@ -106,11 +109,21 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--indent", type=int, default=2, metavar="N", help="JSON indentation width (default: 2)"
     )
-    parser.add_argument("--max-bytes", type=int, default=DEFAULT_MAX_BYTES, help="per-file size limit")
+    parser.add_argument(
+        "--max-bytes", type=int, default=DEFAULT_MAX_BYTES, help="per-file size limit"
+    )
     parser.add_argument(
         "--max-elements", type=int, default=DEFAULT_MAX_ELEMENTS, help="per-file XML element limit"
     )
-    parser.add_argument("--max-depth", type=int, default=DEFAULT_MAX_DEPTH, help="per-file XML depth limit")
+    parser.add_argument(
+        "--max-depth", type=int, default=DEFAULT_MAX_DEPTH, help="per-file XML depth limit"
+    )
+    parser.add_argument(
+        "--max-text-chars",
+        type=int,
+        default=DEFAULT_MAX_TEXT_CHARS,
+        help="per-file XML text character limit",
+    )
     parser.add_argument("--list-rules", action="store_true", help="print the rule catalog and exit")
     parser.add_argument("--version", action="version", version=f"{TOOL_NAME} {__version__}")
     return parser
@@ -141,7 +154,8 @@ def _expand_patterns(patterns: Sequence[str], catalog: Sequence[str]) -> set:
             unknown.append(pattern)
     if unknown:
         raise InputError(
-            "unknown rule id or pattern: " + ", ".join(sorted(unknown))
+            "unknown rule id or pattern: "
+            + ", ".join(sorted(unknown))
             + " (use --list-rules to see the catalog)"
         )
     return matched
@@ -151,17 +165,13 @@ def _same_file(left: str, right: str) -> bool:
     try:
         return os.path.samefile(left, right)
     except OSError:
-        return os.path.realpath(os.path.abspath(left)) == os.path.realpath(
-            os.path.abspath(right)
-        )
+        return os.path.realpath(os.path.abspath(left)) == os.path.realpath(os.path.abspath(right))
 
 
 def _reject_output_over_input(output: str, report: Report) -> None:
     for package in report.packages:
         if _same_file(output, package.path):
-            raise InputError(
-                f"refusing to write the report over input package '{package.path}'"
-            )
+            raise InputError(f"refusing to write the report over input package '{package.path}'")
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
@@ -198,6 +208,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 max_bytes=args.max_bytes,
                 max_elements=args.max_elements,
                 max_depth=args.max_depth,
+                max_text_chars=args.max_text_chars,
             ),
             recursive=not args.no_recursive,
             # "." keeps the recorded base machine-independent: reports stay
@@ -209,6 +220,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             _reject_output_over_input(args.output, report)
     except ValidatorError as exc:
         print(f"{TOOL_NAME}: error: {exc}", file=sys.stderr)
+        print(f"try '{TOOL_NAME} --help' for usage", file=sys.stderr)
         return EXIT_USAGE
     except Exception as exc:  # pragma: no cover - last-resort guard
         print(f"{TOOL_NAME}: internal error: {exc}", file=sys.stderr)
