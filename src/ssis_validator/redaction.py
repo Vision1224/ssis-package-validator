@@ -38,8 +38,8 @@ SECRET_KEY_TOKENS: Tuple[str, ...] = (
 
 _SQL_SECRET_PATTERNS = (
     re.compile(
-        r"(?i)(?<![A-Za-z0-9_])(@?[\w.]*(?:password|passwd|pwd|secret))\s*=\s*"
-        r"(?:N?'(?:[^']|'')*'|\"(?:[^\"]|\"\")*\"|[^;\s,)]+)"
+        r"(?i)(?<![A-Za-z0-9_])(@?[\w.]{0,128}(?:password|passwd|pwd|secret))\s*=\s*"
+        r"(?:\{(?:[^}]|\}\})*\}|N?'(?:[^']|'')*'|\"(?:[^\"]|\"\")*\"|[^;\s,)]+)"
     ),
     re.compile(r"(?i)\b(identified\s+by)\s+(?:'[^']*'|\S+)"),
     re.compile(r"(?i)\b(access\s+key|account\s+key)\s*=\s*[^;\s]+"),
@@ -47,15 +47,15 @@ _SQL_SECRET_PATTERNS = (
 
 #: ``scheme://user:password@host``. With a ":" after the user name the password may
 #: itself contain "/" or "@", so everything up to the last "@" is hidden. Without one
-#: the authority ends at "/", "?" or "#", so a later "@" is not a credential.
+#: the authority ends at "/", "?" or "#". Lengths are bounded to stay linear.
 _URL_CREDENTIAL_PATTERN = re.compile(
-    r"(?i)\b([a-z][a-z0-9+.-]*://)(?:[^\s'\"/?#:@]*:(?!\d+[/?#])[^\s'\"]*@|[^\s'\"/?#]*@)"
+    r"(?i)\b([a-z][a-z0-9+.-]{0,40}://)"
+    r"(?:[^\s'\"/?#:@]{0,256}:(?!\d+[/?#])[^\s'\"]{0,512}@|[^\s'\"/?#]{0,512}@)"
 )
 
-#: An authorization header, whatever its scheme: everything after it is hidden.
-_AUTHORIZATION_PATTERN = re.compile(
-    r"(?i)\b((?:proxy-)?authorization)\s*[:=]\s*[^'\"\r\n]+"
-)
+#: An authorization header. Its value has no reliable end (schemes, quoting and
+#: escapes vary), so everything after it is dropped from the evidence.
+_AUTHORIZATION_PATTERN = re.compile(r"(?i)\b((?:proxy-)?authorization)\s{0,16}[:=][\s\S]*")
 
 #: Stored procedures whose arguments are credentials.
 _SQL_CREDENTIAL_PROCEDURE_PATTERN = re.compile(
@@ -172,6 +172,13 @@ class ConnectionStringPart(NamedTuple):
     quote: str = ""
 
 
+def _opens_secret_value(buffer: List[str]) -> bool:
+    """True when the text so far is exactly ``<secret key>=``."""
+
+    text = "".join(buffer).strip()
+    return text.endswith("=") and is_secret_key(text[:-1])
+
+
 def split_connection_string(connection_string: str) -> List[ConnectionStringPart]:
     """Split ``Key=Value;`` pairs, honouring single/double quoted values."""
 
@@ -194,7 +201,7 @@ def split_connection_string(connection_string: str) -> List[ConnectionStringPart
         elif char in "'\"":
             quote = char
             buffer.append(char)
-        elif char == "{" and "".join(buffer).rstrip().endswith("="):
+        elif char == "{" and _opens_secret_value(buffer):
             # ODBC braces: "Pwd={a;b}" is one value, and "}}" is a literal "}".
             quote = "}"
             buffer.append(char)
@@ -253,7 +260,8 @@ def redact_connection_string(connection_string: Optional[str], *, max_length: in
             rendered.append(f"{part.key}={MASK}")
         else:
             value = part.value
-            value = _URL_CREDENTIAL_PATTERN.sub(rf"\1{MASK}@", value)
+            # A value can hold its own "key=value" list (Extended Properties).
+            value = _redact_assignments(value)
             if len(value) > 120:
                 value = value[:117] + "..."
             rendered.append(f"{part.key}={value}")
@@ -263,9 +271,15 @@ def redact_connection_string(connection_string: Optional[str], *, max_length: in
     return result
 
 
-def _redact_assignments(text: str) -> str:
+def _redact_credentials(text: str) -> str:
+    """Addresses and headers. Runs before quotes are masked, which can split them."""
+
     redacted = _URL_CREDENTIAL_PATTERN.sub(rf"\1{MASK}@", text)
-    redacted = _AUTHORIZATION_PATTERN.sub(rf"\1: {MASK}", redacted)
+    return _AUTHORIZATION_PATTERN.sub(rf"\1: {MASK}", redacted)
+
+
+def _redact_assignments(text: str) -> str:
+    redacted = _redact_credentials(text)
     for pattern in _SQL_SECRET_PATTERNS:
         redacted = pattern.sub(lambda match: f"{match.group(1)}={MASK}", redacted)
     return redacted
@@ -283,7 +297,7 @@ def redact_sql(text: Optional[str], *, max_length: int = 200) -> str:
 
     if not text:
         return ""
-    redacted = _redact_assignments(_mask_quoted_literals(_strip_sql_comments(text)))
+    redacted = _redact_assignments(_mask_quoted_literals(_redact_credentials(_strip_sql_comments(text))))
     return _finish(redacted, max_length)
 
 
@@ -292,7 +306,7 @@ def redact_text(text: Optional[str], *, max_length: int = 200) -> str:
 
     if not text:
         return ""
-    redacted = _redact_assignments(_mask_quoted_literals(text))
+    redacted = _redact_assignments(_mask_quoted_literals(_redact_credentials(text)))
     return _finish(redacted, max_length)
 
 

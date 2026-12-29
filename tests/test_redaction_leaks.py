@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import time
+
 import pytest
 
 from ssis_validator.redaction import redact_connection_string, redact_sql, redact_text
@@ -14,6 +16,9 @@ from ssis_validator.redaction import redact_connection_string, redact_sql, redac
         "Uid=app;Pwd={a}};Zq81fake};Server=s",
         "Uid=app;PWD= {ab;Zq81fake}",
         "Server=s;Data Source=https://app:Zq81fake@host/path",
+        "User ID=app;Server=s;Extended Properties={DRIVER=x;PWD=Zq81fake}",
+        "User ID=app;Server={db01;Password=Zq81fake;",
+        'Server=s;Extended Properties="DRIVER={x};PWD={ab;Zq81fake}"',
     ],
 )
 def test_connection_string(connection_string):
@@ -34,6 +39,9 @@ def test_braced_values_keep_their_neighbours():
         "EXEC load mysql://app:ab/Zq81fake@host/db",
         "curl -H Authorization: CustomScheme Zq81fake",
         "Proxy-Authorization=Token Zq81fake",
+        "x.exe Pwd={ab;Zq81fake};",
+        'Authorization: Digest username="a", response=Zq81fake',
+        '-H "Authorization: Token token=\\"Zq81fake\\""',
     ],
 )
 @pytest.mark.parametrize("redact", [redact_sql, redact_text])
@@ -45,3 +53,15 @@ def test_command_text(redact, text):
 def test_address_without_credentials_is_kept():
     for address in ("GET https://host/a@b", "GET https://host:8080/a@b"):
         assert redact_text(address) == address
+
+
+def test_text_after_a_header_cannot_unbalance_the_quoting():
+    shown = redact_sql("-- x\nSET @h = 'Authorization: x'\nSET @a = 'Zq81fake'")
+    assert "Zq81fake" not in shown
+
+
+@pytest.mark.parametrize("unit", ["a://", "a.", "a://u:", "pwd={"])
+def test_long_repetitive_input_is_quick(unit):
+    started = time.perf_counter()
+    redact_sql(unit * (80_000 // len(unit)))
+    assert time.perf_counter() - started < 5
