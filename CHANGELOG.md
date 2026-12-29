@@ -18,3 +18,5 @@ First release.
 - An unwritable `--output` now reports a one-line error (exit 2) instead of a traceback.
 - A package file name that is not valid UTF-8 no longer crashes `--output` and empties
   the report file. Printing such a name no longer crashes either.
+- Reports no longer repeat a password inside ODBC braces (`Pwd={a;b}`), in a
+  `scheme://user:password@host` address or in an `Authorization:` header.

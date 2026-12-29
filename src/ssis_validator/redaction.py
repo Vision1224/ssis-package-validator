@@ -45,6 +45,18 @@ _SQL_SECRET_PATTERNS = (
     re.compile(r"(?i)\b(access\s+key|account\s+key)\s*=\s*[^;\s]+"),
 )
 
+#: ``scheme://user:password@host``. With a ":" after the user name the password may
+#: itself contain "/" or "@", so everything up to the last "@" is hidden. Without one
+#: the authority ends at "/", "?" or "#", so a later "@" is not a credential.
+_URL_CREDENTIAL_PATTERN = re.compile(
+    r"(?i)\b([a-z][a-z0-9+.-]*://)(?:[^\s'\"/?#:@]*:(?!\d+[/?#])[^\s'\"]*@|[^\s'\"/?#]*@)"
+)
+
+#: An authorization header, whatever its scheme: everything after it is hidden.
+_AUTHORIZATION_PATTERN = re.compile(
+    r"(?i)\b((?:proxy-)?authorization)\s*[:=]\s*[^'\"\r\n]+"
+)
+
 #: Stored procedures whose arguments are credentials.
 _SQL_CREDENTIAL_PROCEDURE_PATTERN = re.compile(
     r"(?i)\b(?:sp_addlogin|sp_password|sp_addlinkedsrvlogin|sp_setapprole)\b"
@@ -182,6 +194,10 @@ def split_connection_string(connection_string: str) -> List[ConnectionStringPart
         elif char in "'\"":
             quote = char
             buffer.append(char)
+        elif char == "{" and "".join(buffer).rstrip().endswith("="):
+            # ODBC braces: "Pwd={a;b}" is one value, and "}}" is a literal "}".
+            quote = "}"
+            buffer.append(char)
         elif char == ";":
             parts.append(_split_part("".join(buffer)))
             buffer = []
@@ -237,6 +253,7 @@ def redact_connection_string(connection_string: Optional[str], *, max_length: in
             rendered.append(f"{part.key}={MASK}")
         else:
             value = part.value
+            value = _URL_CREDENTIAL_PATTERN.sub(rf"\1{MASK}@", value)
             if len(value) > 120:
                 value = value[:117] + "..."
             rendered.append(f"{part.key}={value}")
@@ -247,7 +264,8 @@ def redact_connection_string(connection_string: Optional[str], *, max_length: in
 
 
 def _redact_assignments(text: str) -> str:
-    redacted = text
+    redacted = _URL_CREDENTIAL_PATTERN.sub(rf"\1{MASK}@", text)
+    redacted = _AUTHORIZATION_PATTERN.sub(rf"\1: {MASK}", redacted)
     for pattern in _SQL_SECRET_PATTERNS:
         redacted = pattern.sub(lambda match: f"{match.group(1)}={MASK}", redacted)
     return redacted
