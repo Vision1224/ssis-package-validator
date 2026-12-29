@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import json
 
-
 from ssis_validator import TOOL_NAME
 from ssis_validator.models import (
     Finding,
