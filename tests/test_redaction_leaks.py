@@ -65,3 +65,23 @@ def test_long_repetitive_input_is_quick(unit):
     started = time.perf_counter()
     redact_sql(unit * (80_000 // len(unit)))
     assert time.perf_counter() - started < 5
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "sqlcmd password={x}Zq81fake",
+        "Server=tcp://db:1433;Password=Pa@Zq81fake",
+        "Server=tcp://db;Password=Pa@Zq81fake",
+        "DECLARE @" + "a" * 130 + "Password=Zq81fake",
+    ],
+)
+@pytest.mark.parametrize("redact", [redact_sql, redact_text])
+def test_values_next_to_braces_addresses_and_long_names(redact, text):
+    assert "Zq81fake" not in redact(text)
+
+
+def test_unclosed_braces_are_quick():
+    started = time.perf_counter()
+    redact_sql("password={x; " * 15000)
+    assert time.perf_counter() - started < 5

@@ -38,8 +38,8 @@ SECRET_KEY_TOKENS: Tuple[str, ...] = (
 
 _SQL_SECRET_PATTERNS = (
     re.compile(
-        r"(?i)(?<![A-Za-z0-9_])(@?[\w.]{0,128}(?:password|passwd|pwd|secret))\s*=\s*"
-        r"(?:\{(?:[^}]|\}\})*\}|N?'(?:[^']|'')*'|\"(?:[^\"]|\"\")*\"|[^;\s,)]+)"
+        r"(?i)(@?[\w.]{0,128}(?:password|passwd|pwd|secret))\s*=\s*"
+        r"(?:\{(?:[^}]|\}\}){0,512}\}(?=[;\s,)\"']|$)|N?'(?:[^']|'')*'|\"(?:[^\"]|\"\")*\"|[^;\s,)]+)"
     ),
     re.compile(r"(?i)\b(identified\s+by)\s+(?:'[^']*'|\S+)"),
     re.compile(r"(?i)\b(access\s+key|account\s+key)\s*=\s*[^;\s]+"),
@@ -47,10 +47,12 @@ _SQL_SECRET_PATTERNS = (
 
 #: ``scheme://user:password@host``. With a ":" after the user name the password may
 #: itself contain "/" or "@", so everything up to the last "@" is hidden. Without one
-#: the authority ends at "/", "?" or "#". Lengths are bounded to stay linear.
+#: the authority ends at "/", "?" or "#". It never runs on into a ";key=" pair, and
+#: lengths are bounded to stay linear.
 _URL_CREDENTIAL_PATTERN = re.compile(
     r"(?i)\b([a-z][a-z0-9+.-]{0,40}://)"
-    r"(?:[^\s'\"/?#:@]{0,256}:(?!\d+[/?#])[^\s'\"]{0,512}@|[^\s'\"/?#]{0,512}@)"
+    r"(?:[^\s'\"/?#:@;,]{0,256}:(?!\d+[/?#;,])(?:(?![;,][\w ]{0,40}=)[^\s'\"]){0,512}@"
+    r"|(?:(?![;,][\w ]{0,40}=)[^\s'\"/?#]){0,512}@)"
 )
 
 #: An authorization header. Its value has no reliable end (schemes, quoting and
