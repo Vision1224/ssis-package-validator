@@ -195,6 +195,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     try:
         selected = _expand_patterns(_split_patterns(args.select), catalog)
         ignored = _expand_patterns(_split_patterns(args.ignore), catalog)
+        active = (selected if args.select else set(catalog)) - ignored
+        if not active:
+            raise InputError("no rules left to run; check --select and --ignore")
         fail_on = None if args.fail_on == "none" else Severity.parse(args.fail_on)
         options = AnalysisOptions(
             fail_on=fail_on,
