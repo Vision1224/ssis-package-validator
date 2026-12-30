@@ -352,3 +352,39 @@ def test_discover_follows_a_linked_folder(tmp_path):
     symlink(tmp_path / "elsewhere", tmp_path / "root" / "link")
     found = discover_packages([str(tmp_path / "root")])
     assert [os.path.basename(path) for path in found] == ["b.dtsx"]
+
+
+def test_discover_refuses_a_link_it_cannot_follow(tmp_path, monkeypatch):
+    # A linked folder behind a locked parent looks like a file to os.walk.
+    write(tmp_path, "ok.dtsx", make_package())
+    symlink(tmp_path / "gone", tmp_path / "linked")
+    real_stat = os.stat
+
+    def stat(path, *args, **kwargs):
+        if os.path.basename(os.fspath(path)) == "linked":
+            raise PermissionError(13, "Permission denied", os.fspath(path))
+        return real_stat(path, *args, **kwargs)
+
+    monkeypatch.setattr(os, "stat", stat)
+    with pytest.raises(InputError, match="linked"):
+        discover_packages([str(tmp_path)])
+
+
+def test_discover_passes_over_a_link_to_nothing(tmp_path):
+    write(tmp_path, "ok.dtsx", make_package())
+    symlink(tmp_path / "gone", tmp_path / "other")
+    symlink(tmp_path / "self", tmp_path / "self")
+    assert [os.path.basename(p) for p in discover_packages([str(tmp_path)])] == ["ok.dtsx"]
+
+
+def test_discover_errors_escape_control_characters(tmp_path):
+    write(tmp_path, "ok.dtsx", make_package())
+    try:
+        (tmp_path / "bad\nPASSED").mkdir()
+    except OSError:
+        pytest.skip("this file system refuses the name")
+    symlink(tmp_path / "gone", tmp_path / "bad\nPASSED" / "z.dtsx")
+    with pytest.raises(InputError) as caught:
+        discover_packages([str(tmp_path)])
+    assert "\n" not in str(caught.value)
+    assert "bad\\nPASSED" in str(caught.value)

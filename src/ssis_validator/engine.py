@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import errno
 import os
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
@@ -91,16 +92,27 @@ def _find_in_directory(root: str, *, recursive: bool) -> List[str]:
     """
 
     def unreadable(error: OSError) -> None:
-        raise InputError(f"cannot read directory '{error.filename}': {error.strerror}")
+        where = _printable(str(error.filename))
+        raise InputError(f"cannot read directory '{where}': {error.strerror}")
 
     matches: List[str] = []
     visited = {os.path.realpath(root)}
     for current, directories, files in os.walk(root, onerror=unreadable, followlinks=True):
         for name in files:
-            if name.lower().endswith(PACKAGE_SUFFIX):
-                candidate = os.path.join(current, name)
+            candidate = os.path.join(current, name)
+            is_package = name.lower().endswith(PACKAGE_SUFFIX)
+            try:
+                # os.walk lists a link it cannot follow as a file, whatever it points to.
+                os.stat(candidate)
+            except OSError as error:
+                nothing_there = error.errno in (errno.ENOENT, errno.ELOOP)
+                if is_package or not nothing_there:
+                    where = _printable(candidate)
+                    raise InputError(f"cannot read '{where}': {error.strerror}") from None
+                continue
+            if is_package:
                 if not os.path.isfile(candidate):
-                    raise InputError(f"cannot read package: '{candidate}'")
+                    raise InputError(f"cannot read package: '{_printable(candidate)}'")
                 matches.append(candidate)
         if not recursive:
             break
@@ -113,6 +125,15 @@ def _find_in_directory(root: str, *, recursive: bool) -> List[str]:
                 keep.append(name)
         directories[:] = keep
     return sorted(matches, key=lambda item: (item.lower(), item))
+
+
+def _printable(text: str) -> str:
+    """A file name safe to print: control characters are shown as escapes."""
+
+    return "".join(
+        char if char.isprintable() else char.encode("unicode_escape").decode("ascii")
+        for char in text
+    )
 
 
 def _append(discovered: List[str], seen: set, path: str) -> None:

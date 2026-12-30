@@ -5,7 +5,8 @@
 - A directory scan now finds `.DTSX` in any letter case and packages in hidden
   folders, and reads a folder name such as `proj[1]` literally. A folder or package
   that cannot be read, or a folder with no package files, is an error instead of being
-  skipped. Link loops end. The pre-commit hook matches any letter case too.
+  skipped. A link that points to nothing is passed over unless its name ends in `.dtsx`.
+  Link loops end. The pre-commit hook matches any letter case too.
 - CI fails if coverage drops below 94% (Python 3.9 measures 94%, newer versions 95%).
 - `--format sarif`, a GitHub Action and a pre-commit hook.
 - `--select` no longer drops the finding for a file that cannot be parsed, so a
