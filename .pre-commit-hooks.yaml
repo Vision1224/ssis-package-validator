@@ -2,4 +2,4 @@
   name: Validate SSIS packages
   entry: ssis-validate
   language: python
-  files: \.dtsx$
+  files: (?i)\.dtsx$

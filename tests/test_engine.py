@@ -277,3 +277,27 @@ def test_display_path_handles_missing_base_and_odd_input():
     assert display_path("/a/b/c.dtsx", None) == "/a/b/c.dtsx"
     assert display_path("/a/b/c.dtsx", "") == "/a/b/c.dtsx"
     assert display_path("/a/b/c.dtsx", "/a") == "b/c.dtsx"
+
+
+def test_discover_finds_the_extension_in_any_case(tmp_path):
+    write(tmp_path, "a.dtsx", make_package())
+    write(tmp_path, "B.DTSX", make_package())
+    write(tmp_path, "nested/c.Dtsx", make_package())
+    write(tmp_path, "old.dtsx.bak", "not a package")
+    found = discover_packages([str(tmp_path)])
+    assert sorted(os.path.basename(path) for path in found) == ["B.DTSX", "a.dtsx", "c.Dtsx"]
+
+
+@pytest.mark.parametrize("recursive", [True, False])
+def test_discover_treats_a_directory_name_literally(tmp_path, recursive):
+    # "proj[1]" read as a pattern means "proj1", a different folder.
+    write(tmp_path, "proj[1]/mine.dtsx", make_package())
+    write(tmp_path, "proj1/other.dtsx", make_package())
+    found = discover_packages([str(tmp_path / "proj[1]")], recursive=recursive)
+    assert [os.path.basename(path) for path in found] == ["mine.dtsx"]
+
+
+def test_discover_directory_with_no_package_files_raises(tmp_path):
+    (tmp_path / "not-a-file.dtsx").mkdir()
+    with pytest.raises(InputError):
+        discover_packages([str(tmp_path)])

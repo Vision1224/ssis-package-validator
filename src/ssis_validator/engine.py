@@ -68,15 +68,11 @@ def discover_packages(paths: Sequence[str], *, recursive: bool = True) -> List[s
     for raw in paths:
         path = os.fspath(raw)
         if os.path.isdir(path):
-            pattern = "**/*" + PACKAGE_SUFFIX if recursive else "*" + PACKAGE_SUFFIX
-            matches = sorted(
-                (str(candidate) for candidate in _glob(path, pattern)), key=lambda item: item.lower()
-            )
+            matches = _find_in_directory(path, recursive=recursive)
             if not matches:
                 raise InputError(f"no {PACKAGE_SUFFIX} files found under '{path}'")
             for match in matches:
-                if os.path.isfile(match):
-                    _append(discovered, seen, match)
+                _append(discovered, seen, match)
             continue
         if os.path.isfile(path):
             _append(discovered, seen, path)
@@ -87,10 +83,19 @@ def discover_packages(paths: Sequence[str], *, recursive: bool = True) -> List[s
     return discovered
 
 
-def _glob(root: str, pattern: str):
+def _find_in_directory(root: str, *, recursive: bool) -> List[str]:
+    """Package files under *root*, matching the extension in any letter case."""
+
     import glob
 
-    return glob.glob(os.path.join(root, pattern), recursive=True)
+    # The directory name is literal: "proj[1]" must not be read as a pattern.
+    pattern = os.path.join(glob.escape(root), "**/*" if recursive else "*")
+    matches = [
+        candidate
+        for candidate in glob.glob(pattern, recursive=recursive)
+        if candidate.lower().endswith(PACKAGE_SUFFIX) and os.path.isfile(candidate)
+    ]
+    return sorted(matches, key=lambda item: (item.lower(), item))
 
 
 def _append(discovered: List[str], seen: set, path: str) -> None:
