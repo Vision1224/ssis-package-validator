@@ -16,7 +16,7 @@ from ssis_validator.models import (
     Report,
     Severity,
 )
-from ssis_validator.redaction import MASK, redact_connection_string, redact_sql
+from ssis_validator.redaction import MASK, printable, redact_connection_string, redact_sql
 from ssis_validator.report import render, render_json, render_text
 
 VERSION = "9.9.9"
@@ -316,3 +316,31 @@ def test_render_selects_json_and_text_formats():
 
     assert render(report, fmt="json") == render_json(report)
     assert render(report, fmt="text") == render_text(report)
+
+
+FORGED = "x\n\nPASSED: 0 error(s)\x1b[2J\r"
+
+
+def test_text_report_shows_control_characters_from_the_input_as_escapes():
+    finding = Finding(
+        rule_id="SSV000",
+        severity=Severity.ERROR,
+        category="security",
+        title=FORGED,
+        message=FORGED,
+        location=Location(FORGED, FORGED, 1),
+        evidence=FORGED,
+        remediation=FORGED,
+    )
+    package = PackageResult(path=FORGED, package_name=FORGED + "n", findings=[finding])
+    text = render_text(Report(packages=[package], tool_version=VERSION))
+    assert "\x1b" not in text and "\r" not in text
+    # Only the real closing line starts with the word.
+    assert sum(line.startswith("PASSED") for line in text.splitlines()) == 1
+    assert "x\\n\\nPASSED" in text
+
+
+def test_printable_keeps_ordinary_text_and_escapes_controls():
+    ordinary = "می\u200cشود a\u00a0b \u3000 👩\u200d💻"
+    assert printable(ordinary) == ordinary
+    assert printable("a\x1b\x7f\x9b\u2028\u202e\udcff") == r"a\x1b\x7f\x9b\u2028\u202e\udcff"

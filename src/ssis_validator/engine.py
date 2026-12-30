@@ -19,6 +19,7 @@ from .models import (
     count_severities,
 )
 from .package import parse_package_file
+from .redaction import printable
 from .rules import all_rules, load_builtin_rules
 from .rules.parse_rules import PARSE_RULE_BY_REASON, PARSE_RULES
 from .safe_xml import SafeXmlLimits
@@ -92,7 +93,7 @@ def _find_in_directory(root: str, *, recursive: bool) -> List[str]:
     """
 
     def unreadable(error: OSError) -> None:
-        where = _printable(str(error.filename))
+        where = printable(str(error.filename))
         raise InputError(f"cannot read directory '{where}': {error.strerror}")
 
     matches: List[str] = []
@@ -107,12 +108,12 @@ def _find_in_directory(root: str, *, recursive: bool) -> List[str]:
             except OSError as error:
                 # Too many levels of links (ELOOP) may still lead to a real folder.
                 if is_package or error.errno != errno.ENOENT:
-                    where = _printable(candidate)
+                    where = printable(candidate)
                     raise InputError(f"cannot read '{where}': {error.strerror}") from None
                 continue
             if is_package:
                 if not os.path.isfile(candidate):
-                    raise InputError(f"cannot read package: '{_printable(candidate)}'")
+                    raise InputError(f"cannot read package: '{printable(candidate)}'")
                 matches.append(candidate)
         if not recursive:
             break
@@ -125,15 +126,6 @@ def _find_in_directory(root: str, *, recursive: bool) -> List[str]:
                 keep.append(name)
         directories[:] = keep
     return sorted(matches, key=lambda item: (item.lower(), item))
-
-
-def _printable(text: str) -> str:
-    """A file name safe to print: control characters are shown as escapes."""
-
-    return "".join(
-        char if char.isprintable() else char.encode("unicode_escape").decode("ascii")
-        for char in text
-    )
 
 
 def _append(discovered: List[str], seen: set, path: str) -> None:

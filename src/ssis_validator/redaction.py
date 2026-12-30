@@ -9,6 +9,7 @@ policy.
 from __future__ import annotations
 
 import re
+import unicodedata
 from typing import List, NamedTuple, Optional, Sequence, Tuple
 
 MASK = "***"
@@ -331,3 +332,23 @@ def format_key_list(keys: Sequence[str]) -> str:
 
     unique = sorted({key for key in keys if key})
     return ", ".join(unique)
+
+
+# Controls, lone surrogates and line separators, plus the marks that reorder text.
+_UNSAFE_CATEGORIES = frozenset({"Cc", "Cs", "Zl", "Zp"})
+_BIDI_CONTROLS = frozenset("\u061c\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
+
+
+def printable(text: str) -> str:
+    """Text safe to print: control characters are shown as escapes.
+
+    File names and package content are untrusted, and a newline or terminal
+    sequence in them could fake report lines.
+    """
+
+    return "".join(
+        char.encode("unicode_escape").decode("ascii")
+        if unicodedata.category(char) in _UNSAFE_CATEGORIES or char in _BIDI_CONTROLS
+        else char
+        for char in text
+    )

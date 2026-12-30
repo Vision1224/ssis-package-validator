@@ -7,6 +7,7 @@ from typing import List
 
 from . import TOOL_NAME
 from .models import Report, Severity
+from .redaction import printable
 from .sarif import render_sarif
 
 _COLORS = {
@@ -50,9 +51,9 @@ def render_text(
 
     for package in report.packages:
         findings = package.sorted_findings()
-        header = package.path
+        header = printable(package.path)
         if package.package_name and package.package_name != package.path:
-            header += f"  ({package.package_name})"
+            header += f"  ({printable(package.package_name)})"
         lines.append("")
         if not findings and package.status == "parse_error":
             lines.append(_paint(f"FAIL {header}  [not parsed]", _BOLD, enabled=color))
@@ -70,18 +71,18 @@ def render_text(
         for finding in findings:
             label = finding.severity.value.upper().ljust(7)
             painted = _paint(label, _COLORS[finding.severity], enabled=color)
-            lines.append(f"  {painted} {finding.rule_id}  {finding.title}")
-            lines.append(f"          {finding.message}")
+            lines.append(f"  {painted} {finding.rule_id}  {printable(finding.title)}")
+            lines.append(f"          {printable(finding.message)}")
             location = finding.location
-            where = location.object_path or "(package root)"
+            where = printable(location.object_path) or "(package root)"
             suffix = f" line {location.line}" if location.line else ""
             lines.append(
                 _paint(f"          at {where}{suffix}", _DIM, enabled=color)
             )
             if finding.evidence:
-                lines.append(_paint(f"          evidence: {finding.evidence}", _DIM, enabled=color))
+                lines.append(_paint(f"          evidence: {printable(finding.evidence)}", _DIM, enabled=color))
             if show_remediation and finding.remediation:
-                lines.append(f"          fix: {finding.remediation}")
+                lines.append(f"          fix: {printable(finding.remediation)}")
 
     status = "PASSED" if report.exit_code == 0 else "FAILED"
     status_color = _GREEN if report.exit_code == 0 else "\033[31m"
