@@ -316,3 +316,24 @@ def test_render_selects_json_and_text_formats():
 
     assert render(report, fmt="json") == render_json(report)
     assert render(report, fmt="text") == render_text(report)
+
+
+FORGED = "x\n\nPASSED: 0 error(s)\x1b[2J\r"
+
+
+def test_text_report_shows_control_characters_from_the_input_as_escapes():
+    finding = Finding(
+        rule_id="SSV000",
+        severity=Severity.ERROR,
+        category="security",
+        title=FORGED,
+        message=FORGED,
+        location=Location(FORGED, FORGED, 1),
+        evidence=FORGED,
+        remediation=FORGED,
+    )
+    package = PackageResult(path=FORGED, package_name=FORGED + "n", findings=[finding])
+    text = render_text(Report(packages=[package], tool_version=VERSION))
+    assert "\x1b" not in text and "\r" not in text
+    assert not any(line.startswith("PASSED") for line in text.splitlines())
+    assert "x\\n\\nPASSED" in text

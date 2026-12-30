@@ -331,3 +331,16 @@ def format_key_list(keys: Sequence[str]) -> str:
 
     unique = sorted({key for key in keys if key})
     return ", ".join(unique)
+
+
+def printable(text: str) -> str:
+    """Text safe to print: control characters are shown as escapes.
+
+    File names and package content are untrusted, and a newline or terminal
+    sequence in them could fake report lines.
+    """
+
+    return "".join(
+        char if char.isprintable() else char.encode("unicode_escape").decode("ascii")
+        for char in text
+    )

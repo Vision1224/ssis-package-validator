@@ -20,6 +20,7 @@ from . import TOOL_NAME, __version__
 from .engine import AnalysisOptions, analyze, render_rule_catalog
 from .errors import InputError, ValidatorError
 from .models import Report, Severity
+from .redaction import printable
 from .report import render
 from .rules import load_builtin_rules, rule_metadata
 from .safe_xml import (
@@ -219,11 +220,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         if args.output:
             _reject_output_over_input(args.output, report)
     except ValidatorError as exc:
-        print(f"{TOOL_NAME}: error: {exc}", file=sys.stderr)
+        print(f"{TOOL_NAME}: error: {printable(str(exc))}", file=sys.stderr)
         print(f"try '{TOOL_NAME} --help' for usage", file=sys.stderr)
         return EXIT_USAGE
     except Exception as exc:  # pragma: no cover - last-resort guard
-        print(f"{TOOL_NAME}: internal error: {exc}", file=sys.stderr)
+        print(f"{TOOL_NAME}: internal error: {printable(str(exc))}", file=sys.stderr)
         return EXIT_INTERNAL
 
     use_color = (

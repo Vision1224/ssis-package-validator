@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The text report shows control characters from file names and package content as escapes,
+  so they can no longer add lines such as a fake `PASSED` or clear the terminal.
 - A `--select` or `--ignore` that leaves no rule to run is a usage error (exit 2). Before,
   `--select ,` or `--ignore '*'` checked nothing and reported PASSED.
 - A directory scan now finds `.DTSX` in any letter case and packages in hidden
