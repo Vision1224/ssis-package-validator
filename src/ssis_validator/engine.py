@@ -105,8 +105,8 @@ def _find_in_directory(root: str, *, recursive: bool) -> List[str]:
                 # os.walk lists a link it cannot follow as a file, whatever it points to.
                 os.stat(candidate)
             except OSError as error:
-                nothing_there = error.errno in (errno.ENOENT, errno.ELOOP)
-                if is_package or not nothing_there:
+                # Too many levels of links (ELOOP) may still lead to a real folder.
+                if is_package or error.errno != errno.ENOENT:
                     where = _printable(candidate)
                     raise InputError(f"cannot read '{where}': {error.strerror}") from None
                 continue

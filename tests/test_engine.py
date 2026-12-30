@@ -373,7 +373,6 @@ def test_discover_refuses_a_link_it_cannot_follow(tmp_path, monkeypatch):
 def test_discover_passes_over_a_link_to_nothing(tmp_path):
     write(tmp_path, "ok.dtsx", make_package())
     symlink(tmp_path / "gone", tmp_path / "other")
-    symlink(tmp_path / "self", tmp_path / "self")
     assert [os.path.basename(p) for p in discover_packages([str(tmp_path)])] == ["ok.dtsx"]
 
 
@@ -388,3 +387,10 @@ def test_discover_errors_escape_control_characters(tmp_path):
         discover_packages([str(tmp_path)])
     assert "\n" not in str(caught.value)
     assert "bad\\nPASSED" in str(caught.value)
+
+
+def test_discover_refuses_a_link_that_loops_on_itself(tmp_path):
+    write(tmp_path, "ok.dtsx", make_package())
+    symlink(tmp_path / "self", tmp_path / "self")
+    with pytest.raises(InputError, match="self"):
+        discover_packages([str(tmp_path)])
