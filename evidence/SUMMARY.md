@@ -56,5 +56,5 @@ happened to print.
 ## Test suite
 
 ```
-469 passed in <elapsed>
+473 passed in <elapsed>
 ```

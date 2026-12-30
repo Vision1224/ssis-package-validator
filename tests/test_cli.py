@@ -272,3 +272,21 @@ def test_absolute_paths_are_the_default(tmp_path, capsys):
     assert code == 0
     assert payload["packages"][0]["path"] == str(target)
     assert payload["options"]["path_base"] is None
+
+
+@pytest.mark.parametrize(
+    "rules",
+    [
+        ["--select", ","],
+        ["--select", " "],
+        ["--ignore", "*"],
+        ["--select", "SSV204", "--ignore", "SSV2*"],
+    ],
+)
+def test_a_run_with_no_rules_is_a_usage_error(tmp_path, capsys, rules):
+    # It used to check nothing and print PASSED.
+    path = write(tmp_path, "dirty.dtsx", dirty_xml())
+    assert main([path, *rules]) == 2
+    captured = capsys.readouterr()
+    assert "no rules left to run" in captured.err
+    assert captured.out == ""
