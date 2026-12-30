@@ -1,33 +1,11 @@
-# exit code 1
+# exit code 0
 ........................................................................ [ 15%]
 ........................................................................ [ 30%]
 ........................................................................ [ 45%]
-...............................................................F........ [ 60%]
+........................................................................ [ 60%]
 ........................................................................ [ 75%]
 ........................................................................ [ 91%]
 ..........................................                               [100%]
-=================================== FAILURES ===================================
-_____ test_text_report_shows_control_characters_from_the_input_as_escapes ______
-
-    def test_text_report_shows_control_characters_from_the_input_as_escapes():
-        finding = Finding(
-            rule_id="SSV000",
-            severity=Severity.ERROR,
-            category="security",
-            title=FORGED,
-            message=FORGED,
-            location=Location(FORGED, FORGED, 1),
-            evidence=FORGED,
-            remediation=FORGED,
-        )
-        package = PackageResult(path=FORGED, package_name=FORGED + "n", findings=[finding])
-        text = render_text(Report(packages=[package], tool_version=VERSION))
-        assert "\x1b" not in text and "\r" not in text
->       assert not any(line.startswith("PASSED") for line in text.splitlines())
-E       assert not True
-E        +  where True = any(<generator object test_text_report_shows_control_characters_from_the_input_as_escapes.<locals>.<genexpr> at 0x7f6a7ab018a0>)
-
-tests/test_report_rendering.py:338: AssertionError
 ================================ tests coverage ================================
 _______________ coverage: platform linux, python 3.13.18-final-0 _______________
 
@@ -49,6 +27,4 @@ src/ssis_validator/sarif.py                    22      0      2      1    96%   
 TOTAL                                        2291     72    898     68    95%
 
 8 files skipped due to complete coverage.
-=========================== short test summary info ============================
-FAILED tests/test_report_rendering.py::test_text_report_shows_control_characters_from_the_input_as_escapes
-1 failed, 473 passed in <elapsed>
+474 passed in <elapsed>

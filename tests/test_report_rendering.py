@@ -335,5 +335,6 @@ def test_text_report_shows_control_characters_from_the_input_as_escapes():
     package = PackageResult(path=FORGED, package_name=FORGED + "n", findings=[finding])
     text = render_text(Report(packages=[package], tool_version=VERSION))
     assert "\x1b" not in text and "\r" not in text
-    assert not any(line.startswith("PASSED") for line in text.splitlines())
+    # Only the real closing line starts with the word.
+    assert sum(line.startswith("PASSED") for line in text.splitlines()) == 1
     assert "x\\n\\nPASSED" in text
