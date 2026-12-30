@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import errno
 import os
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
@@ -68,29 +69,71 @@ def discover_packages(paths: Sequence[str], *, recursive: bool = True) -> List[s
     for raw in paths:
         path = os.fspath(raw)
         if os.path.isdir(path):
-            pattern = "**/*" + PACKAGE_SUFFIX if recursive else "*" + PACKAGE_SUFFIX
-            matches = sorted(
-                (str(candidate) for candidate in _glob(path, pattern)), key=lambda item: item.lower()
-            )
+            matches = _find_in_directory(path, recursive=recursive)
             if not matches:
                 raise InputError(f"no {PACKAGE_SUFFIX} files found under '{path}'")
             for match in matches:
-                if os.path.isfile(match):
-                    _append(discovered, seen, match)
+                _append(discovered, seen, match)
             continue
         if os.path.isfile(path):
             _append(discovered, seen, path)
             continue
         raise InputError(f"input path does not exist: '{path}'")
 
-    discovered.sort(key=lambda item: item.lower())
+    discovered.sort(key=lambda item: (item.lower(), item))
     return discovered
 
 
-def _glob(root: str, pattern: str):
-    import glob
+def _find_in_directory(root: str, *, recursive: bool) -> List[str]:
+    """Every package under *root*, matching the extension in any letter case.
 
-    return glob.glob(os.path.join(root, pattern), recursive=True)
+    Anything that cannot be read raises: skipping it would let a run pass
+    without having checked it. The directory name is literal, not a pattern.
+    """
+
+    def unreadable(error: OSError) -> None:
+        where = _printable(str(error.filename))
+        raise InputError(f"cannot read directory '{where}': {error.strerror}")
+
+    matches: List[str] = []
+    visited = {os.path.realpath(root)}
+    for current, directories, files in os.walk(root, onerror=unreadable, followlinks=True):
+        for name in files:
+            candidate = os.path.join(current, name)
+            is_package = name.lower().endswith(PACKAGE_SUFFIX)
+            try:
+                # os.walk lists a link it cannot follow as a file, whatever it points to.
+                os.stat(candidate)
+            except OSError as error:
+                # Too many levels of links (ELOOP) may still lead to a real folder.
+                if is_package or error.errno != errno.ENOENT:
+                    where = _printable(candidate)
+                    raise InputError(f"cannot read '{where}': {error.strerror}") from None
+                continue
+            if is_package:
+                if not os.path.isfile(candidate):
+                    raise InputError(f"cannot read package: '{_printable(candidate)}'")
+                matches.append(candidate)
+        if not recursive:
+            break
+        # Enter each real directory once so that link loops end.
+        keep = []
+        for name in sorted(directories, key=lambda d: (os.path.islink(os.path.join(current, d)), d)):
+            real = os.path.realpath(os.path.join(current, name))
+            if real not in visited:
+                visited.add(real)
+                keep.append(name)
+        directories[:] = keep
+    return sorted(matches, key=lambda item: (item.lower(), item))
+
+
+def _printable(text: str) -> str:
+    """A file name safe to print: control characters are shown as escapes."""
+
+    return "".join(
+        char if char.isprintable() else char.encode("unicode_escape").decode("ascii")
+        for char in text
+    )
 
 
 def _append(discovered: List[str], seen: set, path: str) -> None:

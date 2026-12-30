@@ -22,6 +22,13 @@ def write(tmp_path, name: str, xml: str) -> str:
     return path
 
 
+def symlink(target, link):
+    try:
+        os.symlink(target, link)
+    except (OSError, NotImplementedError):
+        pytest.skip("symbolic links are not available")
+
+
 def test_discover_directory_is_recursive_and_sorted(tmp_path):
     write(tmp_path, "b.dtsx", make_package())
     write(tmp_path, "a.dtsx", make_package())
@@ -277,3 +284,113 @@ def test_display_path_handles_missing_base_and_odd_input():
     assert display_path("/a/b/c.dtsx", None) == "/a/b/c.dtsx"
     assert display_path("/a/b/c.dtsx", "") == "/a/b/c.dtsx"
     assert display_path("/a/b/c.dtsx", "/a") == "b/c.dtsx"
+
+
+def test_discover_finds_the_extension_in_any_case(tmp_path):
+    write(tmp_path, "a.dtsx", make_package())
+    write(tmp_path, "B.DTSX", make_package())
+    write(tmp_path, "nested/c.Dtsx", make_package())
+    write(tmp_path, "old.dtsx.bak", "not a package")
+    found = discover_packages([str(tmp_path)])
+    assert sorted(os.path.basename(path) for path in found) == ["B.DTSX", "a.dtsx", "c.Dtsx"]
+
+
+@pytest.mark.parametrize("recursive", [True, False])
+def test_discover_treats_a_directory_name_literally(tmp_path, recursive):
+    # "proj[1]" read as a pattern means "proj1", a different folder.
+    write(tmp_path, "proj[1]/mine.dtsx", make_package())
+    write(tmp_path, "proj1/other.dtsx", make_package())
+    found = discover_packages([str(tmp_path / "proj[1]")], recursive=recursive)
+    assert [os.path.basename(path) for path in found] == ["mine.dtsx"]
+
+
+def test_discover_directory_with_no_package_files_raises(tmp_path):
+    (tmp_path / "not-a-file.dtsx").mkdir()
+    with pytest.raises(InputError):
+        discover_packages([str(tmp_path)])
+
+
+def test_discover_reads_hidden_files_and_folders(tmp_path):
+    write(tmp_path, ".hidden.dtsx", make_package())
+    write(tmp_path, ".ssis/inside.dtsx", make_package())
+    found = discover_packages([str(tmp_path)])
+    assert sorted(os.path.basename(path) for path in found) == [".hidden.dtsx", "inside.dtsx"]
+
+
+def test_discover_refuses_a_broken_package_link(tmp_path):
+    write(tmp_path, "ok.dtsx", make_package())
+    symlink(tmp_path / "gone", tmp_path / "gone.dtsx")
+    with pytest.raises(InputError, match="gone.dtsx"):
+        discover_packages([str(tmp_path)])
+
+
+def test_discover_refuses_a_folder_it_cannot_list(tmp_path, monkeypatch):
+    write(tmp_path, "ok.dtsx", make_package())
+    write(tmp_path, "locked/inside.dtsx", make_package())
+    real_scandir = os.scandir
+
+    def scandir(path="."):
+        if os.path.basename(os.fspath(path)) == "locked":
+            raise PermissionError(13, "Permission denied", os.fspath(path))
+        return real_scandir(path)
+
+    monkeypatch.setattr(os, "scandir", scandir)
+    with pytest.raises(InputError, match="locked"):
+        discover_packages([str(tmp_path)])
+
+
+def test_discover_stops_at_link_loops(tmp_path):
+    write(tmp_path, "a.dtsx", make_package())
+    symlink(tmp_path, tmp_path / "x")
+    symlink(tmp_path, tmp_path / "y")
+    assert discover_packages([str(tmp_path)]) == [os.path.join(str(tmp_path), "a.dtsx")]
+
+
+def test_discover_follows_a_linked_folder(tmp_path):
+    write(tmp_path, "elsewhere/b.dtsx", make_package())
+    (tmp_path / "root").mkdir()
+    symlink(tmp_path / "elsewhere", tmp_path / "root" / "link")
+    found = discover_packages([str(tmp_path / "root")])
+    assert [os.path.basename(path) for path in found] == ["b.dtsx"]
+
+
+def test_discover_refuses_a_link_it_cannot_follow(tmp_path, monkeypatch):
+    # A linked folder behind a locked parent looks like a file to os.walk.
+    write(tmp_path, "ok.dtsx", make_package())
+    symlink(tmp_path / "gone", tmp_path / "linked")
+    real_stat = os.stat
+
+    def stat(path, *args, **kwargs):
+        if os.path.basename(os.fspath(path)) == "linked":
+            raise PermissionError(13, "Permission denied", os.fspath(path))
+        return real_stat(path, *args, **kwargs)
+
+    monkeypatch.setattr(os, "stat", stat)
+    with pytest.raises(InputError, match="linked"):
+        discover_packages([str(tmp_path)])
+
+
+def test_discover_passes_over_a_link_to_nothing(tmp_path):
+    write(tmp_path, "ok.dtsx", make_package())
+    symlink(tmp_path / "gone", tmp_path / "other")
+    assert [os.path.basename(p) for p in discover_packages([str(tmp_path)])] == ["ok.dtsx"]
+
+
+def test_discover_errors_escape_control_characters(tmp_path):
+    write(tmp_path, "ok.dtsx", make_package())
+    try:
+        (tmp_path / "bad\nPASSED").mkdir()
+    except OSError:
+        pytest.skip("this file system refuses the name")
+    symlink(tmp_path / "gone", tmp_path / "bad\nPASSED" / "z.dtsx")
+    with pytest.raises(InputError) as caught:
+        discover_packages([str(tmp_path)])
+    assert "\n" not in str(caught.value)
+    assert "bad\\nPASSED" in str(caught.value)
+
+
+def test_discover_refuses_a_link_that_loops_on_itself(tmp_path):
+    write(tmp_path, "ok.dtsx", make_package())
+    symlink(tmp_path / "self", tmp_path / "self")
+    with pytest.raises(InputError, match="self"):
+        discover_packages([str(tmp_path)])
