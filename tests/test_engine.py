@@ -22,6 +22,13 @@ def write(tmp_path, name: str, xml: str) -> str:
     return path
 
 
+def symlink(target, link):
+    try:
+        os.symlink(target, link)
+    except (OSError, NotImplementedError):
+        pytest.skip("symbolic links are not available")
+
+
 def test_discover_directory_is_recursive_and_sorted(tmp_path):
     write(tmp_path, "b.dtsx", make_package())
     write(tmp_path, "a.dtsx", make_package())
@@ -301,3 +308,47 @@ def test_discover_directory_with_no_package_files_raises(tmp_path):
     (tmp_path / "not-a-file.dtsx").mkdir()
     with pytest.raises(InputError):
         discover_packages([str(tmp_path)])
+
+
+def test_discover_reads_hidden_files_and_folders(tmp_path):
+    write(tmp_path, ".hidden.dtsx", make_package())
+    write(tmp_path, ".ssis/inside.dtsx", make_package())
+    found = discover_packages([str(tmp_path)])
+    assert sorted(os.path.basename(path) for path in found) == [".hidden.dtsx", "inside.dtsx"]
+
+
+def test_discover_refuses_a_broken_package_link(tmp_path):
+    write(tmp_path, "ok.dtsx", make_package())
+    symlink(tmp_path / "gone", tmp_path / "gone.dtsx")
+    with pytest.raises(InputError, match="gone.dtsx"):
+        discover_packages([str(tmp_path)])
+
+
+def test_discover_refuses_a_folder_it_cannot_list(tmp_path, monkeypatch):
+    write(tmp_path, "ok.dtsx", make_package())
+    write(tmp_path, "locked/inside.dtsx", make_package())
+    real_scandir = os.scandir
+
+    def scandir(path="."):
+        if os.path.basename(os.fspath(path)) == "locked":
+            raise PermissionError(13, "Permission denied", os.fspath(path))
+        return real_scandir(path)
+
+    monkeypatch.setattr(os, "scandir", scandir)
+    with pytest.raises(InputError, match="locked"):
+        discover_packages([str(tmp_path)])
+
+
+def test_discover_stops_at_link_loops(tmp_path):
+    write(tmp_path, "a.dtsx", make_package())
+    symlink(tmp_path, tmp_path / "x")
+    symlink(tmp_path, tmp_path / "y")
+    assert discover_packages([str(tmp_path)]) == [os.path.join(str(tmp_path), "a.dtsx")]
+
+
+def test_discover_follows_a_linked_folder(tmp_path):
+    write(tmp_path, "elsewhere/b.dtsx", make_package())
+    (tmp_path / "root").mkdir()
+    symlink(tmp_path / "elsewhere", tmp_path / "root" / "link")
+    found = discover_packages([str(tmp_path / "root")])
+    assert [os.path.basename(path) for path in found] == ["b.dtsx"]

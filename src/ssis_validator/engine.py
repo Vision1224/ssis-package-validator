@@ -79,22 +79,39 @@ def discover_packages(paths: Sequence[str], *, recursive: bool = True) -> List[s
             continue
         raise InputError(f"input path does not exist: '{path}'")
 
-    discovered.sort(key=lambda item: item.lower())
+    discovered.sort(key=lambda item: (item.lower(), item))
     return discovered
 
 
 def _find_in_directory(root: str, *, recursive: bool) -> List[str]:
-    """Package files under *root*, matching the extension in any letter case."""
+    """Every package under *root*, matching the extension in any letter case.
 
-    import glob
+    Anything that cannot be read raises: skipping it would let a run pass
+    without having checked it. The directory name is literal, not a pattern.
+    """
 
-    # The directory name is literal: "proj[1]" must not be read as a pattern.
-    pattern = os.path.join(glob.escape(root), "**/*" if recursive else "*")
-    matches = [
-        candidate
-        for candidate in glob.glob(pattern, recursive=recursive)
-        if candidate.lower().endswith(PACKAGE_SUFFIX) and os.path.isfile(candidate)
-    ]
+    def unreadable(error: OSError) -> None:
+        raise InputError(f"cannot read directory '{error.filename}': {error.strerror}")
+
+    matches: List[str] = []
+    visited = {os.path.realpath(root)}
+    for current, directories, files in os.walk(root, onerror=unreadable, followlinks=True):
+        for name in files:
+            if name.lower().endswith(PACKAGE_SUFFIX):
+                candidate = os.path.join(current, name)
+                if not os.path.isfile(candidate):
+                    raise InputError(f"cannot read package: '{candidate}'")
+                matches.append(candidate)
+        if not recursive:
+            break
+        # Enter each real directory once so that link loops end.
+        keep = []
+        for name in sorted(directories, key=lambda d: (os.path.islink(os.path.join(current, d)), d)):
+            real = os.path.realpath(os.path.join(current, name))
+            if real not in visited:
+                visited.add(real)
+                keep.append(name)
+        directories[:] = keep
     return sorted(matches, key=lambda item: (item.lower(), item))
 
 
