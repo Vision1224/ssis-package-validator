@@ -1,4 +1,4 @@
-ssis-package-validator 1.0.0
+ssis-package-validator 1.0.1
 scanned 14 package(s) (11 parsed, 3 failed)
 
 FAIL samples/best_practices.dtsx  (Best_Practice_Warnings)  [1 info, 6 warning]

@@ -69,14 +69,16 @@ def test_readme_documents_the_contract():
         assert needle in text, needle
 
 
-def test_readme_relative_links_resolve():
-    text = read("README.md")
-    links = re.findall(r"\]\(([^)#]+)\)", text)
-    local = [link for link in links if not link.startswith(("http://", "https://", "mailto:"))]
+def test_readme_links_work_on_pypi_and_resolve():
+    # README.md is also the PyPI project page, where relative links are broken.
+    links = re.findall(r"\]\(([^)]+)\)", read("README.md"))
+    assert [link for link in links if not link.startswith(("https://", "#"))] == []
+    repo = "https://github.com/Vision1224/ssis-package-validator/"
+    local = [link for link in links if link.startswith((repo + "blob/", repo + "tree/"))]
     assert local
     for link in local:
-        target = os.path.join(REPO_ROOT, link.split("#")[0])
-        assert os.path.exists(target), link
+        target = link[len(repo) :].split("#")[0].split("/", 2)[2]
+        assert os.path.exists(os.path.join(REPO_ROOT, target)), link
 
 
 def test_acceptance_doc_covers_every_requirement_area():

@@ -9,7 +9,7 @@ python -m pip install "git+https://github.com/Vision1224/ssis-package-validator"
 ssis-validate path/to/packages/
 ```
 
-Python 3.9–3.13 · zero runtime dependencies · MIT · 53 rules · 456 tests
+Python 3.9–3.13 · zero runtime dependencies · MIT · 53 rules · 478 tests
 
 An SSIS package is an XML document that describes a workflow: executables,
 connection managers, variables, precedence constraints, and configuration
@@ -27,7 +27,7 @@ and never writes to the file it inspects.
 ```text
 $ ssis-validate samples/structural_issues.dtsx
 
-ssis-package-validator 1.0.0
+ssis-package-validator 1.0.1
 scanned 1 package(s) (1 parsed, 0 failed)
 
 FAIL samples/structural_issues.dtsx  (Package)  [1 info, 1 warning, 5 error]
@@ -64,7 +64,7 @@ ssis-validate --version
 ```
 
 To verify a release candidate from source instead of trusting the wheel, see
-[`docs/RELEASE.md`](docs/RELEASE.md). The short version:
+[`docs/RELEASE.md`](https://github.com/Vision1224/ssis-package-validator/blob/main/docs/RELEASE.md). The short version:
 
 ```bash
 python3 -m pip install build jsonschema
@@ -137,7 +137,7 @@ repos:
 ## What it checks
 
 53 rules in seven families. The full reference, generated from the live
-catalog, is in [`docs/RULES.md`](docs/RULES.md).
+catalog, is in [`docs/RULES.md`](https://github.com/Vision1224/ssis-package-validator/blob/main/docs/RULES.md).
 
 | Family | Examples of what is caught |
 |--------|----------------------------|
@@ -155,13 +155,13 @@ available, redacted evidence, and a remediation sentence.
 ## JSON report
 
 `--format json` emits a versioned document (`schema_version: "1.0"`) that is
-validated against [`schemas/report.schema.json`](schemas/report.schema.json) in
+validated against [`schemas/report.schema.json`](https://github.com/Vision1224/ssis-package-validator/blob/main/schemas/report.schema.json) in
 the test suite:
 
 ```json
 {
   "schema_version": "1.0",
-  "tool": { "name": "ssis-package-validator", "version": "1.0.0" },
+  "tool": { "name": "ssis-package-validator", "version": "1.0.1" },
   "generated_at": "2026-01-01T00:00:00Z",
   "options": { "fail_on": "error", "min_severity": "info", "select_rules": null,
                "ignore_rules": [], "recursive": true, "path_base": "." },
@@ -199,7 +199,7 @@ the test suite:
 
 `--relative-paths` renders package paths relative to the working directory, and
 `SSIS_VALIDATOR_TIMESTAMP` pins `generated_at`, so a committed report is
-byte-identical on any machine. That is how [`evidence/`](evidence/SUMMARY.md) is
+byte-identical on any machine. That is how [`evidence/`](https://github.com/Vision1224/ssis-package-validator/blob/main/evidence/SUMMARY.md) is
 produced and checked in CI.
 
 ## Safety
@@ -218,7 +218,7 @@ The parser is hardened, not merely convenient:
 * No network access, no subprocesses, no database drivers, no writes to input
   files, no decryption of `EncryptedPackage` blobs.
 
-Write-ups: [`docs/SECURITY.md`](docs/SECURITY.md).
+Write-ups: [`docs/SECURITY.md`](https://github.com/Vision1224/ssis-package-validator/blob/main/docs/SECURITY.md).
 
 ## Evidence
 
@@ -230,20 +230,20 @@ python3 -m pip install -e ".[dev]"
 ```
 
 ```bash
-python3 -m pytest -q                                   # 456 passed, 95% coverage
+python3 -m pytest -q                                   # 478 passed, 95% coverage
 python3 scripts/verify_release.py --clean-checkout     # installed-wheel release proof
 python3 scripts/generate_evidence.py                   # rebuilds evidence/
 python3 scripts/render_rules_doc.py                    # rebuilds docs/RULES.md
 ```
 
-[`evidence/SUMMARY.md`](evidence/SUMMARY.md) records the corpus run: 14
+[`evidence/SUMMARY.md`](https://github.com/Vision1224/ssis-package-validator/blob/main/evidence/SUMMARY.md) records the corpus run: 14
 synthetic packages, 11 parsed, 3 deliberately unparsable, 60 findings across 52
-of the 53 rules. [`evidence/samples-report.json`](evidence/samples-report.json)
+of the 53 rules. [`evidence/samples-report.json`](https://github.com/Vision1224/ssis-package-validator/blob/main/evidence/samples-report.json)
 is the machine-readable result; `tests/test_samples.py` asserts the exact rule
 set per sample, so those numbers are a golden expectation rather than a
 snapshot.
 
-The synthetic corpus in [`samples/`](samples) is the acceptance fixture: one
+The synthetic corpus in [`samples/`](https://github.com/Vision1224/ssis-package-validator/tree/main/samples) is the acceptance fixture: one
 file per concern, each with a documented expected finding set. Reports are
 reproducible: pin `SSIS_VALIDATOR_TIMESTAMP`, pass `--relative-paths`, and two
 runs are byte-identical. The host directory is never written into the report.
@@ -251,7 +251,7 @@ runs are byte-identical. The host directory is never written into the report.
 ## Release readiness
 
 Supported versions, artifact contents, the full verification procedure, and the
-release checklist are in [`docs/RELEASE.md`](docs/RELEASE.md). In short: the
+release checklist are in [`docs/RELEASE.md`](https://github.com/Vision1224/ssis-package-validator/blob/main/docs/RELEASE.md). In short: the
 wheel contains only the package, installs with `--no-index --no-deps`, and
 `scripts/verify_release.py --clean-checkout` proves the installed console script
 against the synthetic corpus before a revision is tagged.
@@ -274,13 +274,13 @@ against the synthetic corpus before a revision is tagged.
 * **Determinism is a feature.** Findings sort by severity, rule id, package,
   object path, and line; reports pin their timestamp on request.
 
-[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) covers the pipeline and how to
+[`docs/ARCHITECTURE.md`](https://github.com/Vision1224/ssis-package-validator/blob/main/docs/ARCHITECTURE.md) covers the pipeline and how to
 add a rule.
 
 ## Honest limitations
 
 The release-specific boundaries are listed in full in
-[`docs/RELEASE.md`](docs/RELEASE.md). The main ones:
+[`docs/RELEASE.md`](https://github.com/Vision1224/ssis-package-validator/blob/main/docs/RELEASE.md). The main ones:
 
 * The parser is a *tolerant reader*, not a full SSIS schema implementation:
   it extracts the object model the rules need, and ignores designer-only XML.
@@ -321,7 +321,7 @@ src/ssis_validator/        package (parser, rules, engine, report, CLI)
   package.py               .dtsx object model and tolerant parser
   redaction.py             secret detection and masking
   rules/                   one module per rule family
-tests/                     456 tests (unit, CLI, schema, golden samples, release)
+tests/                     478 tests (unit, CLI, schema, golden samples, release)
 samples/                   14 synthetic packages, one concern each
 schemas/                   JSON Schema for the report
 docs/                      rules, architecture, security, CI, acceptance, release
@@ -331,4 +331,4 @@ evidence/                  committed results of the generators
 
 ## License
 
-MIT. See [`LICENSE`](LICENSE).
+MIT. See [`LICENSE`](https://github.com/Vision1224/ssis-package-validator/blob/main/LICENSE).

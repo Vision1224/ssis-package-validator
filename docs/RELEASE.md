@@ -158,12 +158,33 @@ These are deliberate boundaries, not defects to be discovered later:
   are intentionally high; it is covered by unit tests.
 * **CI runs on Ubuntu only.** The package is pure Python and the code avoids
   platform assumptions, but Windows and macOS are not exercised by CI.
-* **No fuzzing, signing, SBOM, or publishing automation.** Release verification
-  is reproducible, but artifacts are not signed and are not published to PyPI by
-  this repository.
+* **No fuzzing, signing, or SBOM.** Release verification is reproducible, but
+  this repository does not sign artifacts itself. Publishing to PyPI is a manual
+  step (see below) and nothing has been published there yet.
+* **Import name shared with another project.** The unrelated PyPI project
+  `ssis-validator` also installs a top-level `ssis_validator` package. Installing
+  both in one environment overwrites files and breaks at least one of them. Use a
+  separate virtual environment (or `pipx`) for each.
 * **Static limits, not runtime tuning.** `--max-bytes`, `--max-elements`, and
   `--max-depth` are per-run options; there is no adaptive or streaming mode for
   packages larger than the 20 MiB default.
+
+## Publishing to PyPI
+
+`.github/workflows/publish.yml` runs only when started by hand, and only from
+`main`. It builds the artifacts, runs `twine check --strict`, and uploads them
+with PyPI trusted publishing, so no API token is stored.
+
+Before the first run:
+
+1. On PyPI, add a pending trusted publisher: project `ssis-package-validator`,
+   owner `Vision1224`, repository `ssis-package-validator`, workflow
+   `publish.yml`, environment `pypi`.
+2. On GitHub, create the `pypi` environment, ideally with a required reviewer
+   and limited to the `main` branch.
+
+`ssis-validator` on PyPI belongs to someone else. The distribution name here is
+`ssis-package-validator`.
 
 ## Definition of done for a release candidate
 

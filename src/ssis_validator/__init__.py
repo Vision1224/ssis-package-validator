@@ -7,7 +7,7 @@ databases, decrypts credentials, or logs sensitive values.
 
 from __future__ import annotations
 
-__version__ = "1.0.0"
+__version__ = "1.0.1"
 TOOL_NAME = "ssis-package-validator"
 
 __all__ = ["__version__", "TOOL_NAME"]

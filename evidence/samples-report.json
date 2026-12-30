@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "tool": {
     "name": "ssis-package-validator",
-    "version": "1.0.0"
+    "version": "1.0.1"
   },
   "generated_at": "2000-01-01T00:00:00Z",
   "options": {

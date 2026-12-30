@@ -1,21 +1,21 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "ssis-package-validator"
-version = "1.0.0"
+version = "1.0.1"
 description = "Static analyzer for SSIS .dtsx packages: configuration errors, broken references, duplicate identifiers and actionable warnings. No execution, no database connections."
 readme = "README.md"
 requires-python = ">=3.9"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "Damian Valencia", email = "damianv2420@gmail.com" }]
 keywords = ["ssis", "dtsx", "static-analysis", "sql-server", "etl", "linter", "validator"]
 classifiers = [
   "Development Status :: 5 - Production/Stable",
   "Environment :: Console",
   "Intended Audience :: Developers",
-  "License :: OSI Approved :: MIT License",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.9",
   "Programming Language :: Python :: 3.10",
@@ -37,6 +37,9 @@ ssis-validate = "ssis_validator.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/Vision1224/ssis-package-validator"
+Repository = "https://github.com/Vision1224/ssis-package-validator"
+Documentation = "https://github.com/Vision1224/ssis-package-validator#readme"
+Changelog = "https://github.com/Vision1224/ssis-package-validator/blob/main/CHANGELOG.md"
 Issues = "https://github.com/Vision1224/ssis-package-validator/issues"
 
 [tool.setuptools]

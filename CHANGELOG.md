@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## 1.0.1 (not yet released)
+
+A patch number, but it is more than bug fixes: it adds SARIF output, a GitHub Action and a
+pre-commit hook, and some runs that passed with 1.0.0 now fail (see below).
 
 - The text report shows control characters from file names and package content as escapes,
   so they can no longer add lines such as a fake `PASSED` or clear the terminal.
@@ -13,6 +16,8 @@
   A link chain too deep or circular to follow is an error.
   Folder loops end. The pre-commit hook matches any letter case too.
 - CI fails if coverage drops below 94% (Python 3.9 measures 94%, newer versions 95%).
+- Packaging: PyPI metadata (SPDX license expression, project links, absolute README links)
+  and a manually run publish workflow. Building from source now needs setuptools 77.0.3 or newer.
 - `--format sarif`, a GitHub Action and a pre-commit hook.
 - `--select` no longer drops the finding for a file that cannot be parsed, so a
   broken package fails the run instead of passing it.
