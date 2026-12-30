@@ -177,7 +177,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     try:
         args = parser.parse_args(argv)
     except InputError as exc:
-        print(f"{TOOL_NAME}: error: {exc}", file=sys.stderr)
+        print(f"{TOOL_NAME}: error: {printable(str(exc))}", file=sys.stderr)
         print(f"try '{TOOL_NAME} --help' for usage", file=sys.stderr)
         return EXIT_USAGE
 
@@ -254,14 +254,14 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 handle.write(data)
         except OSError as exc:
             print(
-                f"{TOOL_NAME}: error: cannot write report to '{args.output}': "
-                f"{exc.strerror or exc}",
+                f"{TOOL_NAME}: error: cannot write report to '{printable(args.output)}': "
+                f"{printable(str(exc.strerror or exc))}",
                 file=sys.stderr,
             )
             return EXIT_USAGE
         summary = report.summary()
         print(
-            f"{TOOL_NAME}: wrote {args.output} "
+            f"{TOOL_NAME}: wrote {printable(args.output)} "
             f"({summary['findings_total']} finding(s), exit {report.exit_code})",
             file=sys.stderr,
         )

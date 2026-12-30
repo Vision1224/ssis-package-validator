@@ -16,7 +16,7 @@ from ssis_validator.models import (
     Report,
     Severity,
 )
-from ssis_validator.redaction import MASK, redact_connection_string, redact_sql
+from ssis_validator.redaction import MASK, printable, redact_connection_string, redact_sql
 from ssis_validator.report import render, render_json, render_text
 
 VERSION = "9.9.9"
@@ -338,3 +338,9 @@ def test_text_report_shows_control_characters_from_the_input_as_escapes():
     # Only the real closing line starts with the word.
     assert sum(line.startswith("PASSED") for line in text.splitlines()) == 1
     assert "x\\n\\nPASSED" in text
+
+
+def test_printable_keeps_ordinary_text_and_escapes_controls():
+    ordinary = "می\u200cشود a\u00a0b \u3000 👩\u200d💻"
+    assert printable(ordinary) == ordinary
+    assert printable("a\x1b\x7f\x9b\u2028\u202e\udcff") == r"a\x1b\x7f\x9b\u2028\u202e\udcff"
